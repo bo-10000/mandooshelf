@@ -17,11 +17,13 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 ## 📂 카테고리
 
 - [**recommendation**](notes/recommendation/) · 추천 시스템·개인화·랭킹·파운데이션 모델 (읽음 3 / 전체 7)
-- [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용·팀 지식 (읽음 1 / 전체 4)
-- [**etc**](notes/etc/) · 추천·에이전트로 묶기 애매한 글 (읽음 2 / 전체 2)
+- [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용·팀 지식 (읽음 1 / 전체 5)
+- [**etc**](notes/etc/) · 추천·에이전트로 묶기 애매한 글 (읽음 2 / 전체 3)
 
-## 📌 안 읽은 글 (7)
+## 📌 안 읽은 글 (9)
 
+- [고친 화면을 에이전트가 직접 눌러 본다: 당근 Slipper로 모바일 앱 디버깅·테스트하기 (2026)](notes/ai-agent/%5BUNREAD%5D%20daangn-slipper-agent-mobile-testing%20(2026).md) · 당근 테크
+- [웹 로그를 앱 로그 옆에: 당근 KarrotAnalytics Web SDK 개발기 (2026)](notes/etc/%5BUNREAD%5D%20daangn-karrotanalytics-web-sdk%20(2026).md) · 당근 테크
 - [에이전트엔 크롤링 대신 검색을: Cloudflare Search for Agents (2026)](notes/ai-agent/%5BUNREAD%5D%20cloudflare-search-for-agents%20(2026).md) · Cloudflare Blog
 - [판단 전에 사실을 찾지 않게: 사내 법무팀을 위한 연결된 지능 (OpenAI 웨비나) (2026)](notes/ai-agent/%5BUNREAD%5D%20openai-connected-intelligence-in-house-legal%20(2026).md) · OpenAI for Business
 - [목적마다, 상품마다 늘던 모델을 하나로: 금융 도메인에 멀티태스크 학습 적용하기 (2026)](notes/recommendation/%5BUNREAD%5D%20toss-multi-task-learning-finance%20(2026).md) · TOSS Tech
