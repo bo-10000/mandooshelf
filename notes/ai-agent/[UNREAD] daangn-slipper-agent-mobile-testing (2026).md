@@ -44,7 +44,7 @@ status: unread
 
 ![에이전트가 판매글 화면에서 '관심' 버튼을 찾아 누르고, API 200 응답과 클릭 이벤트 1건을 확인해 pass 판정을 받는 실제 세션](/mandooshelf/images/daangn-slipper-agent-mobile-testing-2026/03-read-app-screen.png)
 
-- 실제 화면 예시: `read_app_screen()`이 `@e7 ImageButton "관심" true` 같은 요소 목록을 주고, `tap_app_screen(@e7, wait: network_idle)`이 212ms 만에 요청 1건이 끝났다고 답하며, `verify_expectations()`가 "POST 관심 API · 200 · 98ms"와 "관심 클릭 이벤트 1건"을 근거로 `pass`를 돌려준다.
+실제 세션에서는 이렇게 흘러간다. `read_app_screen()`이 `@e7 ImageButton "관심" true` 같은 요소 목록을 주고, `tap_app_screen(@e7, wait: network_idle)`이 212ms 만에 요청 1건이 끝났다고 답하며, `verify_expectations()`가 "POST 관심 API · 200 · 98ms"와 "관심 클릭 이벤트 1건"을 근거로 `pass`를 돌려준다.
 
 ### 2. 조작을 한 요청으로 묶기
 

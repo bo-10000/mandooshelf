@@ -51,6 +51,10 @@ status: unread
 ### 4. 모든 이벤트에 포함되어야 하는 정보를 정했다
 
 - 이벤트에는 "무슨 행동을 했는지"뿐 아니라 **"어떤 상황에서 했는지"** 도 담겨야 분석이 된다. 그래서 웹 분석에 반드시 필요한 공통 필드를 먼저 정했다.
+  - 무슨 행동인지 — `event_name`, `custom_params`(제품마다 다른 부분)
+  - 어떤 브라우저·방문인지 — `web_device_id`, `session_id`
+  - 어떤 환경인지 — `url`, `host`, `referrer`, `timezone`
+  - 메타 정보 — `sdk_version`, `event_ts`, `sent_ts`(`sent_ts - event_ts`가 버퍼에 머문 시간)
 
 ![이벤트 1개에 담기는 공통 정보 — 무슨 행동 + 어떤 상황](/mandooshelf/images/daangn-karrotanalytics-web-sdk-2026/03-event-fields.png)
 
@@ -63,7 +67,9 @@ karrotAnalytics.init({ serviceName: "서비스 이름", countryCode: "국가" })
 karrotAnalytics.track("이벤트 이름", { [파라미터 이름]: [파라미터 값] });
 ```
 
-- 이 두 줄 뒤에서 챙겨야 하는 일이 많아, 내부를 역할별 모듈로 나눴다 — 자동 수집(autocapture), 신원(identity), 이벤트 조립(buildEvent), 전송 전 가공(beforeSend·register), 버퍼, 전송(transport).
+- 이 두 줄 뒤에서 챙겨야 하는 일이 많아, 내부를 역할별 모듈로 나눴다.
+  - `init()`이 한 번에 준비하는 것 — **autocapture**(page_view·session_start 자동 수집), **identity**(device_id·session 관리)
+  - 이벤트 하나가 지나는 길 — `track()` → **buildEvent**(공통 필드 채움) → **beforeSend**(전송 직전 가공·드롭) → **buffer**(3초마다 또는 30개씩) → **dispatcher**(재시도·백오프) → **transport**(fetch·sendBeacon) → 수집 서버
 
 ![SDK 동작 방식 — 호스트 서비스 안에서 자동 수집·신원·조립·버퍼·전송 모듈이 나뉘어 돌아간다](/mandooshelf/images/daangn-karrotanalytics-web-sdk-2026/04-sdk-flow.png)
 
@@ -99,9 +105,9 @@ karrotAnalytics.track("이벤트 이름", { [파라미터 이름]: [파라미터
   - **`navigator.webdriver`** — 자동화 도구가 제어하는 브라우저라면 웹 표준에 따라 스스로 켜는 표시다. SDK는 이 값 하나만 이벤트에 담는다.
 - 판정은 **수집 서버에서** 한다. 브라우저가 "나는 봇이 아니에요"라고 보고한 값은 믿을 수 없기 때문이다.
 
-![봇 판정 파이프라인 — 수집 서버가 HTTP 헤더의 User-Agent로 덮어쓰고, 클렌징 단계가 브라우저·OS·기기 분류와 로봇 여부를 판정한다](/mandooshelf/images/daangn-karrotanalytics-web-sdk-2026/05-bot-detection.png)
+![봇 판정 파이프라인 — 웹 SDK(TS) → 이벤트 서버(Go) → 클렌징(Flink) → BigQuery 적재. 판정 기준이 바뀌어도 다시 볼 수 있게 버리지 않고 is_bot으로 표시만 한다](/mandooshelf/images/daangn-karrotanalytics-web-sdk-2026/05-bot-detection.png)
 
-- 이벤트 수집 서버는 본문의 User-Agent를 쓰지 않고 **HTTP 요청 헤더의 User-Agent로 덮어쓰며**, 허용된 도메인에서 온 이벤트만 받는다(localhost·번역 프록시·복제 사이트 차단).
+- 이벤트 수집 서버는 본문의 User-Agent를 쓰지 않고 **HTTP 요청 헤더의 User-Agent로 덮어쓰며**, 허용된 도메인에서 온 이벤트만 받는다. localhost·번역 프록시·복제 사이트에서 온 이벤트는 거절한다.
 - 클렌징 단계(Flink)는 User-Agent 파서로 브라우저·OS·기기를 분류하고, 다음 중 하나라도 해당하면 봇으로 판정한다.
   - 파서가 기기를 "로봇"으로 분류
   - User-Agent에 `HeadlessChrome` 포함
