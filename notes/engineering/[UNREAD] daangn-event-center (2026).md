@@ -9,9 +9,9 @@ status: unread
 
 ## 한 줄 요약
 
-당근이 매일 쌓이는 **사용자 행동 로그를 "정의하고 관리하는 일"** 을 Git 코드와 PR 리뷰에서 꺼내 **UI 플랫폼 '이벤트센터'** 로 옮긴 이야기다. 로그 수집 파이프라인 자체는 이미 있었지만, 어떤 이벤트를 어떤 필드로 남길지 정하는 **이벤트 스키마**를 코드(Spark StructType JSON)로만 다룰 수 있어서, 필드 하나를 더하려 해도 JSON 작성 → CI → PR → 데이터가치화팀 리뷰를 반복해야 했다. 그래서 전사 공통 이벤트 체계(**서비스 → 스크린 → 이벤트** 3단 계층과 이름 규칙)를 먼저 정하고, 스키마 정의부터 BigQuery 테이블·View 생성, QA, 타입 코드 생성까지 한 화면에서 끝나게 만들었다. 이벤트를 정의하면 **iOS(Swift)·Android(Kotlin)·웹뷰(TypeScript) 타입 코드가 CLI로 자동 생성**돼, 필드명 오타나 누락이 컴파일 단계에서 걸린다.
+당근이 매일 쌓이는 **사용자 행동 로그를 정의하고 관리하는 일**을 Git 코드와 PR 리뷰에서 꺼내 **UI 플랫폼 '이벤트센터'** 로 옮긴 이야기다. 로그 수집 파이프라인 자체는 이미 있었지만, 어떤 이벤트를 어떤 필드로 남길지 정하는 **이벤트 스키마**를 코드(Spark StructType JSON)로만 다룰 수 있어서, 필드 하나를 더하려 해도 JSON 작성 → CI → PR → 데이터가치화팀 리뷰를 반복해야 했다. 그래서 전사 공통 이벤트 체계(**서비스 → 스크린 → 이벤트** 3단 계층과 이름 규칙)를 먼저 정하고, 스키마 정의부터 BigQuery 테이블·View 생성, QA, 타입 코드 생성까지 한 화면에서 끝나게 만들었다. 이벤트를 정의하면 **iOS(Swift)·Android(Kotlin)·웹뷰(TypeScript) 타입 코드가 CLI로 자동 생성**돼, 필드명 오타나 누락이 컴파일 단계에서 걸린다.
 
-> 글: 당근 데이터가치화팀 Software Engineer, Frontend 미카(Mika.kang), 2026-01-08. 같은 저자가 쓴 두 번째 글 「[당근의 웹 사용자 행동 로그 수집: KarrotAnalytics Web SDK 개발기](/mandooshelf/engineering/daangn-karrotanalytics-web-sdk-2026/)」(2026-11-30)의 **첫 번째 편**이다. 여기서 만든 규칙과 도구 위에 웹 로그가 얹힌다.
+> 글: 당근 데이터가치화팀 Software Engineer, Frontend 미카(Mika.kang), 2026-01-08. 시리즈의 첫 번째 편으로, 두 번째 편은 같은 저자의 「[당근의 웹 사용자 행동 로그 수집: KarrotAnalytics Web SDK 개발기](/mandooshelf/engineering/daangn-karrotanalytics-web-sdk-2026/)」(2026-11-30)다. 여기서 만든 규칙과 도구 위에 웹 로그가 얹힌다.
 
 ## 배경: 로그는 이미 쌓이는데, 로그를 '정의하는 일'이 병목이었다
 
