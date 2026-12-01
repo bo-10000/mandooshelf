@@ -22,11 +22,13 @@ IBM Docling 팀이 2026-11-30 공개한 **Granite Docling V2**는 PDF·스캔 �
 
 ## DocLang: 페이지를 '구조'로 적는 형식
 
-- **DocLang**은 IBM·NVIDIA·Red Hat·ABBYY·HumanSignal이 LF AI & Data 산하 워킹그룹을 만들어 만든 **공개 문서 형식**이다(현재 0.9, [doclang.ai](https://doclang.ai)).
+- **DocLang**은 문서 구조를 AI가 읽기 좋게 적는 **공개 표준**이다. 2026년 8월 IBM Research가 [소개 글](https://research.ibm.com/blog/doclang-ai-native-doc-standard)로 처음 공개했고, 2026년 6월에 결성된 **LF AI & Data 산하 워킹그룹**(IBM·NVIDIA·Red Hat·ABBYY·HumanSignal이 창립)이 Joint Development Foundation 거버넌스로 관리한다. 아직 **0.x 초기 표준**이라 마이너 버전에서 깨지는 변경도 있을 수 있고(2026-11-20 기준 **0.10.1**), 규격·예제는 [doclang.ai](https://doclang.ai)와 [GitHub](https://github.com/doclang-project/doclang)에 공개돼 있다.
+- **왜 굳이 새 형식을 만들었나**: HTML은 구조를 다 남기지만 태그가 길어 LLM 토큰을 많이 먹는다. 표 하나를 적는 데 DocLang의 OTSL은 **구조 토큰 5개**면 되는데 같은 표를 HTML로 쓰면 **28개**가 든다. Markdown은 반대로 가볍지만 **위치 좌표나 병합된 셀 정보가 빠져** 표·레이아웃이 뭉개진다. DocLang은 그 사이를 노린 **XML 기반의 제한된 문법**이다(태그 어휘 약 1,000개, 속성 대신 중첩 요소로 의미를 적어 토큰 수를 줄인다).
 - 페이지의 모든 요소가 **종류와 위치, 읽는 순서**를 함께 갖는다. 제목은 `heading level="2"`, 본문은 `text`, 목록은 `list`, 표는 `table`, 그림은 `picture`, 수식은 `formula` 같은 식으로 구분된다.
 - 위치는 페이지를 **512×512 격자로 나눈 좌표 4개**(x0, y0, x1, y1)로 적는다. 표는 셀·병합·행바꿈을 토큰으로 남기고(OTSL), 수식은 LaTeX로 쓴다. 그림 캡션은 그림 요소 안에 들어간다.
-- 이 형식 덕분에 **결과를 기계적으로 검사할 수 있다.** 태그 짝이 맞는지, 문법에 맞는지 확인 가능해서, 뒤에 나오는 강화학습의 채점 기준으로도 쓴다.
-- 결과는 Docling으로 **Markdown·HTML·JSON** 어디로든 바꿀 수 있다. 쪽지처럼 "표만", "수식만", "본문 텍스트만" 골라 받을 수도 있다.
+- 이 형식은 **"문서 하나 = 표현 하나"**를 지향한다. 같은 내용을 제대로 읽었다면 어떤 도구를 쓰든 **바이트 단위로 같은 출력**이 나오게 정해 두어서, 태그 짝·문법을 **기계적으로 검사**할 수 있고 뒤에 나오는 강화학습의 채점 기준으로도 쓴다. 이 성질 덕분에 DocLang 출력은 특정 파서 설정에 묶이지 않고, 파서를 바꿔도 그 위에 쓴 코드가 그대로 돈다.
+- 결과는 Docling으로 **Markdown·HTML·JSON** 어디로든 바꿀 수 있다. 프롬프트로 "표만", "수식만", "본문 텍스트만" 골라 받을 수도 있다.
+- **지금 쓰는 곳**: IBM **Docling**과 상용 OCR 대표 주자인 **ABBYY**가 실제로 붙였다. ABBYY는 **FineParser**의 출력 포맷으로 DocLang을 **권장**하고(단일 `.doclang` 파일로 떨어지고, 이미지까지 묶은 `.dclx` 압축 형태는 아직 안 만든다), **FineReader Engine**도 네이티브로 지원한다. 다만 2026년 말 기준으로는 창립 멤버 두 회사가 먼저 밀고 있는 **초기 채택** 단계라, 업계 전체 표준이 됐다고 보기는 이르다.
 
 ![한 페이지와 그 페이지를 DocLang으로 옮긴 모습. 색은 요소 종류(제목·본문·목록·수식·그림·표·캡션)를 표시하고, 요소마다 좌표 4개와 읽는 순서가 붙는다 (기술 보고서 그림 2)](/mandooshelf/images/granite-docling-v2-2026/03-doclang-example.png)
 
