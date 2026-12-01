@@ -4,7 +4,8 @@ published_at: "2026-11-30"
 source: "당근 테크"
 url: "https://medium.com/daangn/%EB%8B%B9%EA%B7%BC%EC%9D%98-%EC%9B%B9-%EC%82%AC%EC%9A%A9%EC%9E%90-%ED%96%89%EB%8F%99-%EB%A1%9C%EA%B7%B8-%EC%88%98%EC%A7%91-karrotanalytics-web-sdk-%EA%B0%9C%EB%B0%9C%EA%B8%B0-6cac42009e9a"
 tags: [analytics, event-logging, web-sdk, bot-detection]
-status: unread
+status: read
+read_at: "2026-12-01"
 ---
 
 ## 한 줄 요약
