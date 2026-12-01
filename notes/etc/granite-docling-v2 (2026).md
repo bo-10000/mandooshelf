@@ -4,7 +4,8 @@ published_at: "2026-11-30"
 source: "Hugging Face · IBM Granite"
 url: "https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models"
 tags: [document-ai, vlm, docling, rag]
-status: unread
+status: read
+read_at: "2026-12-01"
 ---
 
 ## 한 줄 요약
