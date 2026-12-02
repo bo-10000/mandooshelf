@@ -4,7 +4,8 @@ published_at: "2026-12-02"
 source: "Pinterest Engineering"
 url: "https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae"
 tags: [coding-agents, llm-cost, budget-governance, internal-tools]
-status: unread
+status: read
+read_at: "2026-12-02"
 ---
 
 ## 한 줄 요약
