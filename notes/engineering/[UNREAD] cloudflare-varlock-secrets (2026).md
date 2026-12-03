@@ -50,10 +50,10 @@ API_URL=https://api.example.com
 STRIPE_SECRET_KEY=op("op://prod/stripe/secret-key")
 ```
 
-### 한 줄씩 읽으면
+### 한 줄씩 읽으면 (데코레이터의 뜻은 Varlock 문서 기준)
 
 - `# @plugin(@varlock/1password-plugin)` — 이 스키마가 **1Password 플러그인**을 쓴다고 선언한다. 플러그인마다 금고 접근 방식이 붙어 있다.
-- `# ---` — 위쪽 플러그인 선언과 아래 변수 선언을 나누는 구분선이다.
+- `# ---` — 주석 블록을 나누는 구분선이다. 꼭 필요하지는 않고 위아래를 읽기 쉽게 나누는 용도다.
 - `# @type=url` + `API_URL=https://api.example.com` — 민감하지 않은 값은 **기본값을 직접 적고**, 값이 URL 형식인지 타입으로 검사한다.
 - `STRIPE_SECRET_KEY=op("op://prod/stripe/secret-key")` — 값 자리에 **1Password 시크릿 참조**(`op://보관함/항목/필드`)를 적는다. 실제 키는 파일에 없다. 붙은 데코레이터가 규칙을 맡는다.
   - `@required` — 값이 없으면 **앱을 띄우지 않고 바로 실패**한다. "실행해 보고 나서야 안다"를 없앤다.
