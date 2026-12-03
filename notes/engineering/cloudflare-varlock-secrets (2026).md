@@ -4,7 +4,8 @@ published_at: "2026-12-02"
 source: "Cloudflare Blog"
 url: "https://blog.cloudflare.com/varlock-joins-cloudflare/"
 tags: [secrets-management, env-config, developer-tooling, ai-agent]
-status: unread
+status: read
+read_at: "2026-12-03"
 ---
 
 ## 한 줄 요약
