@@ -4,7 +4,8 @@ published_at: "2026-11-30"
 source: "우아한형제들 기술블로그"
 url: "https://techblog.woowahan.com/28663/"
 tags: [ai-agent, knowledge-management, documentation, gitlab]
-status: unread
+status: read
+read_at: "2026-12-04"
 ---
 
 ## 한 줄 요약
