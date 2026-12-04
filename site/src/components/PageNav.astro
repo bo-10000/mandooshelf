@@ -1,0 +1,69 @@
+---
+/**
+ * 글을 길게 내려 읽을 때 화면 오른쪽 아래에 붙어 맨 위·맨 아래로 옮겨 주는 작은 버튼 두 개.
+ * 본문을 가리지 않게 작게 두고, iOS 홈 인디케이터 영역(safe-area)만큼 아래를 띄운다.
+ */
+---
+
+<div class="page-nav" data-page-nav>
+  <button
+    class="page-nav__button"
+    type="button"
+    data-page-nav-to="top"
+    aria-label="맨 위로"
+    title="맨 위로"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m6 15 6-6 6 6"></path>
+    </svg>
+  </button>
+  <button
+    class="page-nav__button"
+    type="button"
+    data-page-nav-to="bottom"
+    aria-label="맨 아래로"
+    title="맨 아래로"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+  // 움직임을 줄여 달라고 한 브라우저에서는 부드러운 스크롤 없이 바로 옮긴다.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const behavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth';
+
+  // 댓글 위젯이 늦게 자리를 잡아 페이지가 길어지면, 아래로 가는 중에 한 번 더 따라간다.
+  // 위로 가기를 누르면 진행 중인 따라가기는 바로 멈춘다.
+  let followId = 0;
+
+  const scrollToBottom = () => {
+    const id = ++followId;
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior });
+
+    const settle = (left: number) => {
+      window.setTimeout(() => {
+        if (id !== followId || left <= 0) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        if (window.scrollY >= max - 2) return;
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior });
+        settle(left - 1);
+      }, 350);
+    };
+
+    settle(4);
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-page-nav-to]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (button.dataset.pageNavTo === 'bottom') {
+        scrollToBottom();
+      } else {
+        followId += 1;
+        window.scrollTo({ top: 0, behavior });
+      }
+    });
+  });
+</script>

@@ -2,6 +2,7 @@
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Comments from '../../components/Comments.astro';
+import PageNav from '../../components/PageNav.astro';
 import { getAllNotes, searchHref, type Note } from '../../lib/notes';
 
 export async function getStaticPaths() {
@@ -172,6 +173,8 @@ const description = note.source ? `${note.title} — ${note.source}` : note.titl
 
     <Comments />
   </div>
+
+  <PageNav />
 </BaseLayout>
 
 <script>

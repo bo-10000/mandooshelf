@@ -1,15 +1,28 @@
 ---
 import { commentsReady } from '../lib/comments';
+import { href } from '../lib/notes';
 
 /**
  * 글 아래 giscus 댓글·리액션.
  * Discussions와 giscus 앱이 준비돼 카테고리 ID까지 채워졌을 때만 그린다.
+ *
+ * 테마는 giscus 기본 light/dark 대신, 반응 버튼·이모지·리액션 팝오버를
+ * 조금 키워 둔 커스텀 CSS(`public/giscus-*.css`)를 쓴다. giscus는 이 URL을
+ * iframe 안 <link>로 불러오므로 사이트 주소까지 붙인 절대 URL이어야 한다.
  */
+const site = Astro.site ?? new URL('https://bo-10000.github.io');
+const themeLight = new URL(href('giscus-light.css'), site).href;
+const themeDark = new URL(href('giscus-dark.css'), site).href;
 ---
 
 {
   commentsReady && (
-    <section class="comments" aria-label="댓글">
+    <section
+      class="comments"
+      aria-label="댓글"
+      data-giscus-theme-light={themeLight}
+      data-giscus-theme-dark={themeDark}
+    >
       <div class="giscus" data-giscus />
     </section>
   )
@@ -23,8 +36,12 @@ import { commentsReady } from '../lib/comments';
   if (container && container.dataset.loaded !== 'true') {
     container.dataset.loaded = 'true';
 
-    // 머리말 스크립트가 칠해 둔 html.dark를 그대로 따라간다.
-    const currentTheme = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    // 머리말 스크립트가 칠해 둔 html.dark를 그대로 따라가되, 기본 테마 대신 커스텀 테마 URL을 쓴다.
+    const section = container.closest<HTMLElement>('[data-giscus-theme-light]');
+    const themeLight = section?.dataset.giscusThemeLight || 'light';
+    const themeDark = section?.dataset.giscusThemeDark || 'dark';
+    const currentTheme = () =>
+      document.documentElement.classList.contains('dark') ? themeDark : themeLight;
 
     const config: Record<string, string> = {
       repo: GISCUS.repo,
@@ -38,7 +55,7 @@ import { commentsReady } from '../lib/comments';
       'input-position': GISCUS.inputPosition,
       theme: currentTheme(),
       lang: GISCUS.lang,
-      loading: 'lazy',
+      // `loading: 'lazy'`는 쓰지 않는다. 페이지에 들어오는 순간부터 댓글을 바로 불러오기 위해서다.
     };
 
     const script = document.createElement('script');
