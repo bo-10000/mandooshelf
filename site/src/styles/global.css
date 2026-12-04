@@ -1488,7 +1488,8 @@ p {
   grid-template-areas:
     'main'
     'toc'
-    'prose';
+    'prose'
+    'comments';
   align-items: start;
 }
 
@@ -1505,6 +1506,10 @@ p {
   grid-area: prose;
 }
 
+.note-page > .comments {
+  grid-area: comments;
+}
+
 @media (min-width: 1024px) {
   /* 글 한 장에서만 폭을 넓혀 본문 옆에 목차 자리를 만든다. */
   .container.container--wide {
@@ -1515,7 +1520,8 @@ p {
     grid-template-columns: minmax(0, 1fr) 232px;
     grid-template-areas:
       'main toc'
-      'prose toc';
+      'prose toc'
+      'comments toc';
     column-gap: 48px;
   }
 }
@@ -1530,7 +1536,8 @@ p {
     grid-template-columns: minmax(0, 1fr) minmax(0, 740px) minmax(0, 1fr);
     grid-template-areas:
       '. main toc'
-      '. prose toc';
+      '. prose toc'
+      '. comments toc';
     column-gap: 40px;
   }
 
@@ -1910,6 +1917,26 @@ html.dark .astro-code span {
   font-style: var(--shiki-dark-font-style) !important;
   font-weight: var(--shiki-dark-font-weight) !important;
   text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+/* ------------------------------- 댓글(giscus) ------------------------------ */
+
+/* 본문과 같은 폭에서 한 줄 띄우고 얇은 선으로만 나눈다. 그림자·배경은 쓰지 않는다. */
+.comments {
+  margin-top: var(--space-10);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+/* giscus가 iframe을 넣기 전에 자리를 비워 두어 화면이 튀지 않게 한다. */
+.giscus {
+  min-height: 180px;
+  margin-top: var(--space-5);
+}
+
+.giscus-frame {
+  width: 100%;
+  border: 0;
 }
 
 /* --------------------------------- 검색 --------------------------------- */

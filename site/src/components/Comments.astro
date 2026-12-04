@@ -1,0 +1,70 @@
+---
+import { commentsReady } from '../lib/comments';
+
+/**
+ * 글 아래 giscus 댓글·리액션.
+ * Discussions와 giscus 앱이 준비돼 카테고리 ID까지 채워졌을 때만 그린다.
+ */
+---
+
+{
+  commentsReady && (
+    <section class="comments" aria-label="댓글">
+      <div class="giscus" data-giscus />
+    </section>
+  )
+}
+
+<script>
+  import { GISCUS } from '../lib/comments';
+
+  const container = document.querySelector<HTMLElement>('.giscus[data-giscus]');
+
+  if (container && container.dataset.loaded !== 'true') {
+    container.dataset.loaded = 'true';
+
+    // 머리말 스크립트가 칠해 둔 html.dark를 그대로 따라간다.
+    const currentTheme = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+
+    const config: Record<string, string> = {
+      repo: GISCUS.repo,
+      'repo-id': GISCUS.repoId,
+      category: GISCUS.category,
+      'category-id': GISCUS.categoryId,
+      mapping: GISCUS.mapping,
+      strict: GISCUS.strict,
+      'reactions-enabled': GISCUS.reactionsEnabled,
+      'emit-metadata': GISCUS.emitMetadata,
+      'input-position': GISCUS.inputPosition,
+      theme: currentTheme(),
+      lang: GISCUS.lang,
+      loading: 'lazy',
+    };
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    for (const [key, value] of Object.entries(config)) {
+      script.setAttribute(`data-${key}`, value);
+    }
+    container.appendChild(script);
+
+    // 사이트의 라이트/다크 전환을 iframe 안 테마에도 그대로 반영한다.
+    let theme = currentTheme();
+    const syncTheme = () => {
+      const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      frame?.contentWindow?.postMessage(
+        { giscus: { setConfig: { theme: currentTheme() } } },
+        'https://giscus.app',
+      );
+    };
+
+    new MutationObserver(() => {
+      const next = currentTheme();
+      if (next === theme) return;
+      theme = next;
+      syncTheme();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
+</script>
