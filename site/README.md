@@ -14,6 +14,8 @@ site/
 ├── src/
 │   ├── content.config.ts  # ../notes 아래 .md 수집 (README.md 제외), frontmatter 스키마
 │   ├── lib/notes.ts       # [UNREAD] 제거한 URL 슬러그, 날짜 정규화, 카테고리·태그 집계
+│   ├── lib/discussions.ts # 글별 giscus 반응·댓글 수 (빌드할 때 받아 온다)
+│   ├── data/discussions.json # 위 조회가 실패할 때 쓰는 마지막 값
 │   ├── layouts/BaseLayout.astro
 │   ├── components/        # NoteList, FilterBar
 │   ├── scripts/notes-filter.ts
@@ -52,7 +54,7 @@ npm run preview
 | `status` | `unread` \| `read` | 전체 |
 | `tags` | 태그를 쉼표로 연결 (`cold-start,embedding`) — 모두 포함한 글만 | 전체 |
 | `q` | 제목·출처·태그·카테고리 검색어 | 없음 |
-| `sort` | `published-desc` \| `published-asc` \| `year-desc` \| `title` | 최신순 |
+| `sort` | `published-desc` \| `published-asc` \| `reactions-desc` \| `comments-desc` \| `title` | 최신순 |
 
 예) `/search/?category=recommendation&status=unread&tags=cold-start`
 
@@ -86,6 +88,20 @@ frontmatter는 아래 값을 읽습니다. 모두 없어도 빌드됩니다.
 | `status` | `read` / `unread` | 읽음 뱃지·필터 |
 | `published_at` | `2026-11-16`, `2026-11`, `2026` | 문자열/날짜 모두 허용 |
 | `read_at` | `2026-11-22` | 읽은 날 |
+
+## 반응·댓글 수
+
+목록 카드에는 giscus 리액션 수와 댓글 수가 함께 보입니다(예: ♥ 2 · 💬 1).
+두 수는 **빌드 시점 스냅숏**입니다. 브라우저에서는 giscus API 가 CORS 로 막혀 있어서,
+`astro build` 가 글마다 `https://giscus.app/api/discussions?repo=…&term=…` 를 한 번씩 불러
+정적 HTML 에 숫자를 박아 둡니다(`src/lib/discussions.ts`). 그래서 사이트가 배포될 때마다 숫자가 갱신됩니다.
+
+- giscus 토론 제목은 글 주소의 앞 `/` 를 뗀 값(`mandooshelf/{category}/{slug}/`)이라 카드 링크에서 그대로 계산합니다.
+- 아직 아무도 열지 않은 글은 `0` 입니다 — 첫 반응·댓글이 달리면 다음 배포부터 숫자가 올라갑니다.
+- 빌드 중 네트워크가 막히면 `src/data/discussions.json` 에 커밋된 값으로 대체합니다. 이 파일을 최신 상태로 맞추려면 숫자를 갱신해 커밋하고 배포하면 됩니다.
+- 네트워크 없이 빌드할 때는 `GISCUS_COUNTS=off npm run build` 로 giscus 조회를 건너뜁니다(커밋된 값만 사용).
+
+정렬에서 `연도 최신순`(`year-desc`)은 빠지고 `반응 많은 순`(`reactions-desc`)·`댓글 많은 순`(`comments-desc`)이 들어갔습니다. 수가 같으면 발행일 최신순을 따릅니다.
 
 ## 스타일 규격
 

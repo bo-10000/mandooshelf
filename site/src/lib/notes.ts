@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { discussionCounts, discussionTerm } from './discussions';
 
 export type RawNote = CollectionEntry<'notes'>;
 
@@ -30,6 +31,10 @@ export interface Note {
   href: string;
   /** 제목·출처·태그를 합친 검색용 문자열 */
   search: string;
+  /** giscus 리액션 합계 (배포 빌드 시점 기준) */
+  reactions: number;
+  /** giscus 댓글 합계 (배포 빌드 시점 기준) */
+  comments: number;
 }
 
 export interface CategorySummary {
@@ -218,6 +223,8 @@ function toNote(entry: RawNote): Note {
     year: published?.year ?? yearFromId(entry.id),
     href: href(`${category}/${slug}/`),
     search: [title, data.source ?? '', tagsList.join(' '), category].join(' ').toLowerCase(),
+    reactions: 0,
+    comments: 0,
   };
 }
 
@@ -254,7 +261,18 @@ function resolveSlugCollisions(notes: Note[]): Note[] {
 
 export async function getAllNotes(): Promise<Note[]> {
   const entries = await getCollection('notes');
-  return resolveSlugCollisions(entries.map(toNote)).sort(sortByPublishedDesc);
+  const notes = resolveSlugCollisions(entries.map(toNote)).sort(sortByPublishedDesc);
+
+  // 슬러그 충돌을 정리한 뒤의 주소로 giscus 토론을 찾는다.
+  const counts = await discussionCounts(notes.map((note) => discussionTerm(note.href)));
+  for (const note of notes) {
+    const count = counts.get(discussionTerm(note.href));
+    if (!count) continue;
+    note.reactions = count.reactions;
+    note.comments = count.comments;
+  }
+
+  return notes;
 }
 
 export async function getCategories(): Promise<CategorySummary[]> {

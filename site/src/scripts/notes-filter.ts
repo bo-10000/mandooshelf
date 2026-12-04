@@ -29,6 +29,8 @@ interface ItemMeta {
   source: string;
   tags: string[];
   search: string;
+  reactions: number;
+  comments: number;
 }
 
 interface TagChip {
@@ -85,6 +87,8 @@ function init(container: HTMLElement) {
     source: item.dataset.source ?? '',
     tags: (item.dataset.tags ?? '').split('|').filter(Boolean),
     search: item.dataset.search ?? '',
+    reactions: toCount(item.dataset.reactions),
+    comments: toCount(item.dataset.comments),
   }));
 
   const tagChips: TagChip[] = tagButtons
@@ -110,7 +114,7 @@ function init(container: HTMLElement) {
   const validStatus = (value: string | null): Status =>
     value === 'read' || value === 'unread' ? value : 'all';
   const validSort = (value: string | null): string =>
-    ['published-desc', 'published-asc', 'year-desc', 'title'].includes(value ?? '')
+    ['published-desc', 'published-asc', 'reactions-desc', 'comments-desc', 'title'].includes(value ?? '')
       ? (value as string)
       : 'published-desc';
 
@@ -159,9 +163,14 @@ function init(container: HTMLElement) {
     return Number.isFinite(value) && value > 0 ? value : Number.NEGATIVE_INFINITY;
   }
 
-  function year(item: HTMLElement): number {
-    const value = Number(item.dataset.year);
-    return Number.isFinite(value) ? value : Number.NEGATIVE_INFINITY;
+  /** data-* 의 편수·개수 값을 음수가 아닌 정수로 읽는다. */
+  function toCount(value: string | undefined): number {
+    const number = Number(value);
+    return Number.isFinite(number) && number > 0 ? number : 0;
+  }
+
+  function count(item: HTMLElement, key: 'reactions' | 'comments'): number {
+    return toCount(item.dataset[key]);
   }
 
   function applySort() {
@@ -174,8 +183,13 @@ function init(container: HTMLElement) {
           const bv = bp === Number.NEGATIVE_INFINITY ? Number.POSITIVE_INFINITY : bp;
           return av - bv;
         }
-        case 'year-desc': {
-          const diff = year(b) - year(a);
+        // 반응순·댓글순은 많은 순, 같으면 기본 정렬(발행일 최신순)을 따른다.
+        case 'reactions-desc': {
+          const diff = count(b, 'reactions') - count(a, 'reactions');
+          return diff !== 0 ? diff : published(b) - published(a);
+        }
+        case 'comments-desc': {
+          const diff = count(b, 'comments') - count(a, 'comments');
           return diff !== 0 ? diff : published(b) - published(a);
         }
         case 'title':

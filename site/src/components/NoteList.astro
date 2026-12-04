@@ -20,8 +20,9 @@ const { notes, showCategory = false, emptyTitle = '글이 없어요' } = Astro.p
         data-category={note.category}
         data-source={note.sourceGroup}
         data-tags={note.tags.join('|').toLowerCase()}
-        data-year={note.year ?? ''}
         data-published={note.published?.sort ?? ''}
+        data-reactions={note.reactions}
+        data-comments={note.comments}
         data-search={note.search}
       >
         <a class="note-card" href={note.href}>
@@ -38,6 +39,28 @@ const { notes, showCategory = false, emptyTitle = '글이 없어요' } = Astro.p
                 안 읽음
               </span>
             )}
+            <span class="note-card__stats">
+              <span
+                class:list={['stat', note.reactions === 0 && 'stat--zero']}
+                title="반응"
+                aria-label={`반응 ${note.reactions}`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.7z" />
+                </svg>
+                <span>{note.reactions}</span>
+              </span>
+              <span
+                class:list={['stat', note.comments === 0 && 'stat--zero']}
+                title="댓글"
+                aria-label={`댓글 ${note.comments}`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z" />
+                </svg>
+                <span>{note.comments}</span>
+              </span>
+            </span>
           </div>
           <h3 class="note-card__title">{note.title}</h3>
           <div class="note-card__meta">
