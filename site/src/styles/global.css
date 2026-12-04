@@ -243,6 +243,11 @@ html:not(.dark) .icon-button .icon-sun {
   text-underline-offset: 3px;
 }
 
+/* 글 상세 페이지: 오른쪽 아래 플로팅 버튼이 푸터 글자를 가리지 않게 아래를 조금 더 비운다. */
+body.has-page-nav .site-footer {
+  padding-bottom: calc(var(--space-9) + 36px);
+}
+
 /* --------------------------------- 타이포 --------------------------------- */
 
 h1,

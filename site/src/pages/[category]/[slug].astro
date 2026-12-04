@@ -42,7 +42,7 @@ const listHref = searchHref({ category: note.category });
 const description = note.source ? `${note.title} — ${note.source}` : note.title;
 ---
 
-<BaseLayout title={note.title} description={description} type="article" wide>
+<BaseLayout title={note.title} description={description} type="article" wide withPageNav>
   <div class="note-page">
     <div class="note-page__main">
       <a class="backlink" href={listHref}>

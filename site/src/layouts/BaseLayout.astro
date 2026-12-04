@@ -9,6 +9,8 @@ interface Props {
   type?: 'website' | 'article';
   /** 넓은 화면에서 본문+사이드바를 함께 놓을 수 있게 폭을 넓힌다. */
   wide?: boolean;
+  /** 오른쪽 아래 플로팅 이동 버튼이 있는 화면. 푸터가 버튼에 가리지 않게 아래를 비운다. */
+  withPageNav?: boolean;
 }
 
 const {
@@ -16,6 +18,7 @@ const {
   description = '읽은 테크 글과 정리 노트를 모아 둔 아카이브.',
   type = 'website',
   wide = false,
+  withPageNav = false,
 } = Astro.props;
 
 const siteName = 'mandooshelf';
@@ -63,7 +66,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://bo-10000.gi
       })();
     </script>
   </head>
-  <body>
+  <body class:list={[withPageNav && 'has-page-nav']}>
     <a class="sr-only" href="#main">본문으로 건너뛰기</a>
 
     <header class="site-header">

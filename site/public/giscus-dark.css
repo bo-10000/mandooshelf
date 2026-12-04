@@ -47,3 +47,9 @@
   font-size: 18px;
   line-height: 1;
 }
+
+/* 아이콘만 있는 반응 추가 버튼은 높이를 키운 만큼 폭도 맞춰 동그랗게 유지한다. */
+.gsc-reactions-button {
+  width: 30px;
+  padding-inline: 0;
+}
