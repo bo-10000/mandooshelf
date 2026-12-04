@@ -14,9 +14,9 @@ export const GISCUS = {
   /** GraphQL `repository(owner: "bo-10000", name: "mandooshelf") { id }` */
   repoId: 'R_kgDOV0ae6Q',
   /** 댓글을 모을 Discussion 카테고리 이름. 예: 'Announcements' */
-  category: '',
+  category: 'Announcements',
   /** 같은 카테고리의 ID. 예: 'DIC_kwDOV0ae6c4C...' */
-  categoryId: '',
+  categoryId: 'DIC_kwDOV0ae6c4DMo9B',
   /** 글마다 고유한 URL 경로로 토론을 찾는다. */
   mapping: 'pathname',
   strict: '0',
