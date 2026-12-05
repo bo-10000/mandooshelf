@@ -17,13 +17,15 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 
 ## 📂 카테고리
 
-- [**recommendation**](notes/recommendation/) · 추천 시스템·개인화·랭킹·파운데이션 모델 (읽음 3 / 전체 7)
-- [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용·팀 지식 (읽음 3 / 전체 7)
+- [**recommendation**](notes/recommendation/) · 추천 시스템·개인화·랭킹·파운데이션 모델 (읽음 3 / 전체 8)
+- [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용·팀 지식 (읽음 3 / 전체 8)
 - [**engineering**](notes/engineering/) · 로그·데이터 수집·개발 도구·플랫폼 (읽음 4 / 전체 5)
 - [**etc**](notes/etc/) · 추천·에이전트로 묶기 애매한 글 (읽음 3 / 전체 3)
 
-## 📌 안 읽은 글 (9)
+## 📌 안 읽은 글 (11)
 
+- [Meta Long Memory Search Modeling: 광고 추천에 LLM의 검색(RAG)을 붙여 장기 이력을 쓰는 법 (2026)](notes/recommendation/%5BUNREAD%5D%20meta-long-memory-search%20(2026).md) · Meta Engineering
+- [Codex로 3개월 걸릴 일을 이틀에: Sierra가 사내 AI 플랫폼 Pinecone에 RBAC를 넣은 방법 (2026)](notes/ai-agent/%5BUNREAD%5D%20openai-sierra-codex%20(2026).md) · OpenAI for Business
 - [켜져만 있던 린트가 다시 일하게 되기까지: ESLint에서 oxlint로 (2026)](notes/engineering/%5BUNREAD%5D%20woowahan-eslint-to-oxlint%20(2026).md) · 우아한형제들 기술블로그
 - [고친 화면을 에이전트가 직접 눌러 본다: 당근 Slipper로 모바일 앱 디버깅·테스트하기 (2026)](notes/ai-agent/%5BUNREAD%5D%20daangn-slipper-agent-mobile-testing%20(2026).md) · 당근 테크
 - [에이전트엔 크롤링 대신 검색을: Cloudflare Search for Agents (2026)](notes/ai-agent/%5BUNREAD%5D%20cloudflare-search-for-agents%20(2026).md) · Cloudflare Blog
