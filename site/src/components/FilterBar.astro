@@ -59,7 +59,7 @@ const VISIBLE_TAGS = 12;
       </div>
     </div>
 
-    <div class="filter__row">
+    <div class="filter__row filter__row--status">
       <div class="segmented" role="group" aria-label="읽음 상태 필터">
         <button class="segmented__button" type="button" data-status="all" aria-pressed="true">
           전체<span class="segmented__count">{counts.total}</span>
@@ -71,15 +71,14 @@ const VISIBLE_TAGS = 12;
           읽음<span class="segmented__count">{counts.read}</span>
         </button>
       </div>
+      <button class="filter__more-toggle" type="button" data-filter-more-toggle aria-expanded="false" aria-controls="filter-more">
+        <span class="filter__more-label" data-filter-more-label>더보기</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+        <span class="filter__more-count" data-filter-more-count hidden></span>
+      </button>
     </div>
-
-    <button class="filter__more-toggle" type="button" data-filter-more-toggle aria-expanded="false" aria-controls="filter-more">
-      <span class="filter__more-label" data-filter-more-label>더보기</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="m6 9 6 6 6-6"></path>
-      </svg>
-      <span class="filter__more-count" data-filter-more-count hidden></span>
-    </button>
 
     <div class="filter__more-panel" id="filter-more" data-filter-more hidden>
       <div class="filter__row">

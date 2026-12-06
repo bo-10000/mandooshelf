@@ -983,6 +983,21 @@ p {
   flex-wrap: nowrap;
 }
 
+/* 읽음 상태 줄 — 왼쪽에 상태 세그먼트, 오른쪽 끝에 '더보기' 토글을 한 줄로 둔다. */
+.filter__row--status {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.filter__row--status .segmented {
+  min-width: 0;
+}
+
+.filter__row--status .filter__more-toggle {
+  flex-shrink: 0;
+}
+
 .filter__panel {
   display: grid;
   gap: var(--space-4);
@@ -991,7 +1006,6 @@ p {
 /* '더보기' — 반응·댓글·출처·태그 세 줄을 접었다 편다. */
 .filter__more-toggle {
   appearance: none;
-  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 4px;
