@@ -13,6 +13,8 @@ status: unread
 
 > 본문이 글이 아니라 **NAVER Engineering Day 10th 세션 영상(약 33분)** 이라, 아래 정리는 영상 슬라이드 흐름을 옮긴 것입니다. 발표자: 이권재·김보규 (NAVER 테크 플랫폼, Observability). 영상 속 알람·대화 장면은 실제 사례를 바탕으로 재구성한 가상 예시.
 
+![Third Brain 작동 구조도](/mandooshelf/images/naver-d2-third-brain-team-wiki/architecture.png)
+
 ## 핵심 정리
 
 ### 1. 에이전트가 우리 팀 일을 못 했다
