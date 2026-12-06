@@ -411,7 +411,7 @@ function dayKey(date: Date): string {
 
 /**
  * 홈 하단 잔디 히트맵용 읽기 달력.
- * `read_at` 이 있는 읽은 글을 날짜별로 묶어, 최근 `weekCount`주를 일요일 시작 7행으로 놓는다.
+ * `read_at` 이 있는 읽은 글을 날짜별로 묶어, 최근 `weekCount`주를 월요일 시작 7행으로 놓는다.
  */
 export function readCalendar(notes: Note[], weekCount = 26): ReadCalendar {
   const byDay = new Map<string, Note[]>();
@@ -423,8 +423,9 @@ export function readCalendar(notes: Note[], weekCount = 26): ReadCalendar {
   }
 
   const today = kstToday();
-  const lastSunday = new Date(today.getTime() - today.getUTCDay() * DAY_MS);
-  const firstSunday = new Date(lastSunday.getTime() - (weekCount - 1) * 7 * DAY_MS);
+  // 주 시작은 월요일이다. getUTCDay() 는 일요일 0 이므로 하루(1)를 빼고 7로 감싼다.
+  const lastMonday = new Date(today.getTime() - ((today.getUTCDay() + 6) % 7) * DAY_MS);
+  const firstMonday = new Date(lastMonday.getTime() - (weekCount - 1) * 7 * DAY_MS);
 
   const weeks: CalendarWeek[] = [];
   let total = 0;
@@ -433,7 +434,7 @@ export function readCalendar(notes: Note[], weekCount = 26): ReadCalendar {
   for (let w = 0; w < weekCount; w += 1) {
     const days: CalendarDay[] = [];
     for (let d = 0; d < 7; d += 1) {
-      const date = new Date(firstSunday.getTime() + (w * 7 + d) * DAY_MS);
+      const date = new Date(firstMonday.getTime() + (w * 7 + d) * DAY_MS);
       const key = dayKey(date);
       const future = date.getTime() > today.getTime();
       const dayNotes = (byDay.get(key) ?? []).map((note) => ({

@@ -76,24 +76,24 @@ const calendarDays = calendar.weeks.flatMap((week) => week.days);
     <NoteList notes={unreadPreview} showCategory emptyTitle="안 읽은 글 없음" />
   </section>
 
+  <section class="section" aria-labelledby="engaged-title">
+    <div class="section__head">
+      <h2 class="section__title" id="engaged-title">
+        반응한 글 <span class="section__count">{engaged.length}</span>
+      </h2>
+      <a class="section__more" href={searchHref({ activity: 'engaged' })}>더보기 →</a>
+    </div>
+    <NoteList notes={engagedPreview} showCategory emptyTitle="반응한 글 없음" />
+  </section>
+
   <section class="section" aria-labelledby="recent-title">
     <div class="section__head">
       <h2 class="section__title" id="recent-title">
-        최근 읽은 글 <span class="section__count">{summary.read}</span>
+        읽은 글 <span class="section__count">{summary.read}</span>
       </h2>
       <a class="section__more" href={searchHref({ status: 'read' })}>더보기 →</a>
     </div>
     <NoteList notes={recentRead} showCategory emptyTitle="읽은 글 없음" />
-  </section>
-
-  <section class="section" aria-labelledby="engaged-title">
-    <div class="section__head">
-      <h2 class="section__title" id="engaged-title">
-        반응·댓글 남긴 글 <span class="section__count">{engaged.length}</span>
-      </h2>
-      <a class="section__more" href={searchHref({ activity: 'engaged' })}>더보기 →</a>
-    </div>
-    <NoteList notes={engagedPreview} showCategory emptyTitle="반응·댓글 남긴 글 없음" />
   </section>
 
   <section class="section" aria-labelledby="calendar-title">
