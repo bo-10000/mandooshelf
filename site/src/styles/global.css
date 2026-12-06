@@ -1032,6 +1032,62 @@ p {
   display: none;
 }
 
+/* 필터 패널 안 '더보기' — 반응·댓글·출처·태그 세 줄을 접었다 편다. */
+.filter__more-toggle {
+  appearance: none;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--fg-1);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.filter__more-toggle:hover {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.filter__more-toggle svg {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.18s ease;
+}
+
+.filter__more-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* 접혀 있을 때 숨어 있는 줄에 걸린 필터 수 */
+.filter__more-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--accent);
+}
+
+.filter__more-count[hidden] {
+  display: none;
+}
+
+.filter__more-panel {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.filter__more-panel[hidden] {
+  display: none;
+}
+
 /* 접힌 상태에서 지금 걸린 필터를 칩으로 보여 준다(누르면 그 필터만 풀린다). */
 .filter__active {
   display: flex;

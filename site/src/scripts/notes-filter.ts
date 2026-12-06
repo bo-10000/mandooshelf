@@ -77,6 +77,10 @@ function init(container: HTMLElement) {
   const tagToggle = root.querySelector<HTMLButtonElement>('[data-tag-toggle]');
   const filterToggle = root.querySelector<HTMLButtonElement>('[data-filter-toggle]');
   const filterPanel = root.querySelector<HTMLElement>('[data-filter-panel]');
+  const moreToggle = root.querySelector<HTMLButtonElement>('[data-filter-more-toggle]');
+  const morePanel = root.querySelector<HTMLElement>('[data-filter-more]');
+  const moreLabel = root.querySelector<HTMLElement>('[data-filter-more-label]');
+  const moreCount = root.querySelector<HTMLElement>('[data-filter-more-count]');
   const toggleCount = root.querySelector<HTMLElement>('[data-filter-toggle-count]');
   const activeFilters = root.querySelector<HTMLElement>('[data-active-filters]');
 
@@ -113,6 +117,8 @@ function init(container: HTMLElement) {
   }));
 
   let tagsExpanded = false;
+  /** 필터 패널 안 '더보기' — 반응·댓글·출처·태그 세 줄을 접었다 편다(패널 열림과는 별개). */
+  let moreExpanded = false;
 
   const params = new URLSearchParams(window.location.search);
   const validStatus = (value: string | null): Status =>
@@ -164,6 +170,9 @@ function init(container: HTMLElement) {
   };
 
   if (searchInput) searchInput.value = state.q;
+
+  // 숨은 줄에 걸린 필터가 있으면(홈의 `더보기` 링크·공유 링크로 들어온 경우) 처음부터 펼쳐 둔다.
+  moreExpanded = state.activity !== 'all' || state.source !== 'all' || state.tags.length > 0;
 
   function published(item: HTMLElement): number {
     const value = Number(item.dataset.published);
@@ -244,6 +253,26 @@ function init(container: HTMLElement) {
       const wrapper = clearTagsButton.closest('li');
       clearTagsButton.hidden = state.tags.length === 0;
       if (wrapper) wrapper.hidden = state.tags.length === 0;
+    }
+  }
+
+  /** 접어 둔 '더보기' 안에 걸려 있는 필터 수 — 반응·댓글 1 + 출처 1 + 태그 수. */
+  function hiddenFilterCount(): number {
+    return (state.activity !== 'all' ? 1 : 0) + (state.source !== 'all' ? 1 : 0) + state.tags.length;
+  }
+
+  /**
+   * '더보기' 토글의 숨김·라벨(더보기/접기)·개수를 지금 상태에 맞춘다.
+   * 접혀 있을 때만 개수를 보여 주고, 펼쳐 있으면 각 줄이 이미 보이니 숨기다.
+   */
+  function syncMore() {
+    if (morePanel) morePanel.hidden = !moreExpanded;
+    if (moreToggle) moreToggle.setAttribute('aria-expanded', String(moreExpanded));
+    if (moreLabel) moreLabel.textContent = moreExpanded ? '접기' : '더보기';
+    if (moreCount) {
+      const count = hiddenFilterCount();
+      moreCount.textContent = count > 0 ? String(count) : '';
+      moreCount.hidden = count === 0 || moreExpanded;
     }
   }
 
@@ -488,6 +517,7 @@ function init(container: HTMLElement) {
     syncControls();
     renderActiveFilters();
     syncClearButton();
+    syncMore();
     syncUrl();
   }
 
@@ -573,6 +603,13 @@ function init(container: HTMLElement) {
       if (filterPanel) filterPanel.hidden = !expand;
       filterToggle.setAttribute('aria-expanded', String(expand));
       apply();
+    });
+  }
+
+  if (moreToggle) {
+    moreToggle.addEventListener('click', () => {
+      moreExpanded = moreToggle.getAttribute('aria-expanded') !== 'true';
+      syncMore();
     });
   }
 

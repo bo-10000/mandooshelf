@@ -79,82 +79,92 @@ const VISIBLE_TAGS = 12;
       </div>
     </div>
 
-    <div class="filter__row">
-      <div class="segmented segmented--scroll" role="group" aria-label="반응·댓글 필터">
-        <button class="segmented__button" type="button" data-activity="all" aria-pressed="true">
-          전체<span class="segmented__count">{counts.total}</span>
-        </button>
-        <button class="segmented__button" type="button" data-activity="engaged" aria-pressed="false">
-          반응·댓글<span class="segmented__count">{activityCounts.engaged}</span>
-        </button>
-        <button class="segmented__button" type="button" data-activity="reactions" aria-pressed="false">
-          반응<span class="segmented__count">{activityCounts.reactions}</span>
-        </button>
-        <button class="segmented__button" type="button" data-activity="comments" aria-pressed="false">
-          댓글<span class="segmented__count">{activityCounts.comments}</span>
-        </button>
-      </div>
-    </div>
+    <button class="filter__more-toggle" type="button" data-filter-more-toggle aria-expanded="false" aria-controls="filter-more">
+      <span class="filter__more-label" data-filter-more-label>더보기</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6"></path>
+      </svg>
+      <span class="filter__more-count" data-filter-more-count hidden></span>
+    </button>
 
-    {
-      sources.length > 1 && (
-        <div class="filter__row" data-source-row>
-          <div class="segmented segmented--scroll" role="group" aria-label="출처 필터" data-source-list>
-            <button class="segmented__button" type="button" data-source="all" aria-pressed="true">
-              전체<span class="segmented__count" data-source-count>{counts.total}</span>
-            </button>
-            {sources.map(({ source, count }) => (
-              <button class="segmented__button" type="button" data-source={source} aria-pressed="false">
-                {source}
-                <span class="segmented__count" data-source-count>
-                  {count}
-                </span>
-              </button>
-            ))}
-          </div>
+    <div class="filter__more-panel" id="filter-more" data-filter-more hidden>
+      <div class="filter__row">
+        <div class="segmented segmented--scroll" role="group" aria-label="반응·댓글 필터">
+          <button class="segmented__button" type="button" data-activity="all" aria-pressed="true">
+            전체<span class="segmented__count">{counts.total}</span>
+          </button>
+          <button class="segmented__button" type="button" data-activity="engaged" aria-pressed="false">
+            반응·댓글<span class="segmented__count">{activityCounts.engaged}</span>
+          </button>
+          <button class="segmented__button" type="button" data-activity="reactions" aria-pressed="false">
+            반응<span class="segmented__count">{activityCounts.reactions}</span>
+          </button>
+          <button class="segmented__button" type="button" data-activity="comments" aria-pressed="false">
+            댓글<span class="segmented__count">{activityCounts.comments}</span>
+          </button>
         </div>
-      )
-    }
+      </div>
 
-    {
-      tags.length > 0 && (
-        <div class="filter__row filter__row--tags" data-tag-row>
-          <ul class="tag-filter" role="group" aria-label="태그 필터" data-tag-list data-tag-limit={VISIBLE_TAGS}>
-            {tags.map(({ tag, count }, index) => (
-              <li hidden={index >= VISIBLE_TAGS}>
-                <button
-                  class="tag-chip"
-                  type="button"
-                  data-tag={tag}
-                  aria-pressed="false"
-                  title={`${tag} · ${count}개`}
-                >
-                  {tag}
-                  <span class="tag-chip__count" data-tag-count aria-hidden="true">
+      {
+        sources.length > 1 && (
+          <div class="filter__row" data-source-row>
+            <div class="segmented segmented--scroll" role="group" aria-label="출처 필터" data-source-list>
+              <button class="segmented__button" type="button" data-source="all" aria-pressed="true">
+                전체<span class="segmented__count" data-source-count>{counts.total}</span>
+              </button>
+              {sources.map(({ source, count }) => (
+                <button class="segmented__button" type="button" data-source={source} aria-pressed="false">
+                  {source}
+                  <span class="segmented__count" data-source-count>
                     {count}
                   </span>
-                  <span class="tag-chip__x" aria-hidden="true">
-                    ×
-                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      {
+        tags.length > 0 && (
+          <div class="filter__row filter__row--tags" data-tag-row>
+            <ul class="tag-filter" role="group" aria-label="태그 필터" data-tag-list data-tag-limit={VISIBLE_TAGS}>
+              {tags.map(({ tag, count }, index) => (
+                <li hidden={index >= VISIBLE_TAGS}>
+                  <button
+                    class="tag-chip"
+                    type="button"
+                    data-tag={tag}
+                    aria-pressed="false"
+                    title={`${tag} · ${count}개`}
+                  >
+                    {tag}
+                    <span class="tag-chip__count" data-tag-count aria-hidden="true">
+                      {count}
+                    </span>
+                    <span class="tag-chip__x" aria-hidden="true">
+                      ×
+                    </span>
+                  </button>
+                </li>
+              ))}
+              {tags.length > VISIBLE_TAGS && (
+                <li>
+                  <button class="tag-chip tag-chip--more" type="button" data-tag-toggle aria-expanded="false">
+                    태그 더 보기 +{tags.length - VISIBLE_TAGS}
+                  </button>
+                </li>
+              )}
+              <li hidden>
+                <button class="tag-chip tag-chip--clear" type="button" data-clear-tags hidden>
+                  태그 선택 해제
                 </button>
               </li>
-            ))}
-            {tags.length > VISIBLE_TAGS && (
-              <li>
-                <button class="tag-chip tag-chip--more" type="button" data-tag-toggle aria-expanded="false">
-                  태그 더 보기 +{tags.length - VISIBLE_TAGS}
-                </button>
-              </li>
-            )}
-            <li hidden>
-              <button class="tag-chip tag-chip--clear" type="button" data-clear-tags hidden>
-                태그 선택 해제
-              </button>
-            </li>
-          </ul>
-        </div>
-      )
-    }
+            </ul>
+          </div>
+        )
+      }
+    </div>
   </div>
 
   <div class="filter__foot">
