@@ -9,6 +9,18 @@ const summary = totalSummary(notes);
 const unread = notes.filter((note) => !note.isRead);
 const unreadPreview = unread.slice(0, 3);
 const recentRead = sortByRead(notes, 3);
+
+// getAllNotes 가 giscus 반응·댓글 수까지 채워 두므로 그것으로 반응·댓글이 남은 글을 고른다.
+// 반응+댓글 많은 순, 같으면 발행일 최신순.
+const engaged = notes
+  .filter((note) => note.reactions > 0 || note.comments > 0)
+  .sort((a, b) => {
+    const diff = b.reactions + b.comments - (a.reactions + a.comments);
+    if (diff !== 0) return diff;
+    return (b.published?.sort ?? Number.NEGATIVE_INFINITY) - (a.published?.sort ?? Number.NEGATIVE_INFINITY);
+  });
+const engagedPreview = engaged.slice(0, 3);
+
 const calendar = readCalendar(notes);
 const calendarDays = calendar.weeks.flatMap((week) => week.days);
 ---
@@ -72,6 +84,16 @@ const calendarDays = calendar.weeks.flatMap((week) => week.days);
       <a class="section__more" href={searchHref({ status: 'read' })}>더보기 →</a>
     </div>
     <NoteList notes={recentRead} showCategory emptyTitle="읽은 글 없음" />
+  </section>
+
+  <section class="section" aria-labelledby="engaged-title">
+    <div class="section__head">
+      <h2 class="section__title" id="engaged-title">
+        반응·댓글 남긴 글 <span class="section__count">{engaged.length}</span>
+      </h2>
+      <a class="section__more" href={searchHref({ activity: 'engaged' })}>더보기 →</a>
+    </div>
+    <NoteList notes={engagedPreview} showCategory emptyTitle="반응·댓글 남긴 글 없음" />
   </section>
 
   <section class="section" aria-labelledby="calendar-title">

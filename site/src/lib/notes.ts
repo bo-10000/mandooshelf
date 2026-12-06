@@ -59,6 +59,8 @@ export function href(path = ''): string {
 export interface SearchQuery {
   category?: string;
   status?: 'read' | 'unread';
+  /** 반응·댓글 필터 — engaged(둘 중 하나라도) · reactions · comments */
+  activity?: 'engaged' | 'reactions' | 'comments';
   source?: string;
   tags?: string[];
   q?: string;
@@ -73,6 +75,7 @@ export function searchHref(query: SearchQuery = {}): string {
   const params = new URLSearchParams();
   if (query.category && query.category !== 'all') params.set('category', query.category);
   if (query.status === 'read' || query.status === 'unread') params.set('status', query.status);
+  if (query.activity) params.set('activity', query.activity);
   if (query.source && query.source !== 'all') params.set('source', query.source);
   if (query.tags && query.tags.length > 0) params.set('tags', query.tags.join(','));
   if (query.q && query.q.trim()) params.set('q', query.q.trim());

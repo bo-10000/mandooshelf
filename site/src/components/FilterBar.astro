@@ -11,6 +11,13 @@ interface Props {
 const { notes, categories, sources, tags } = Astro.props;
 const counts = totalSummary(notes);
 
+/** 반응·댓글이 하나라도 있는 글의 편수 — 카드에 표시하는 빌드 시점 giscus 값과 같은 기준 */
+const activityCounts = {
+  engaged: notes.filter((note) => note.reactions > 0 || note.comments > 0).length,
+  reactions: notes.filter((note) => note.reactions > 0).length,
+  comments: notes.filter((note) => note.comments > 0).length,
+};
+
 /** 처음에 펼쳐 보여 줄 태그 수 */
 const VISIBLE_TAGS = 12;
 ---
@@ -68,6 +75,23 @@ const VISIBLE_TAGS = 12;
         </button>
         <button class="segmented__button" type="button" data-status="read" aria-pressed="false">
           읽음<span class="segmented__count">{counts.read}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="filter__row">
+      <div class="segmented segmented--scroll" role="group" aria-label="반응·댓글 필터">
+        <button class="segmented__button" type="button" data-activity="all" aria-pressed="true">
+          전체<span class="segmented__count">{counts.total}</span>
+        </button>
+        <button class="segmented__button" type="button" data-activity="engaged" aria-pressed="false">
+          반응·댓글<span class="segmented__count">{activityCounts.engaged}</span>
+        </button>
+        <button class="segmented__button" type="button" data-activity="reactions" aria-pressed="false">
+          반응<span class="segmented__count">{activityCounts.reactions}</span>
+        </button>
+        <button class="segmented__button" type="button" data-activity="comments" aria-pressed="false">
+          댓글<span class="segmented__count">{activityCounts.comments}</span>
         </button>
       </div>
     </div>

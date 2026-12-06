@@ -1,20 +1,23 @@
 /**
- * 통합 목록 필터 — 카테고리 · 읽음 상태 · 출처 · 태그(다중 선택) · 검색어 · 정렬.
+ * 통합 목록 필터 — 카테고리 · 읽음 상태 · 반응·댓글 · 출처 · 태그(다중 선택) · 검색어 · 정렬.
  * 상태를 URL 쿼리에 남겨서 링크로 공유해도 같은 화면이 열린다.
- *   /search/?category=recommendation&status=unread&source=OpenAI&tags=cold-start,embedding&q=netflix
+ *   /search/?category=recommendation&status=unread&activity=engaged&source=OpenAI&tags=cold-start,embedding&q=netflix
  *
  * 필터끼리 서로 맞물려 동작한다.
- *   - 태그 칩은 지금 조건(카테고리 · 읽음 상태 · 출처 · 검색어 · 이미 선택한 다른 태그)을 만족하는
- *     글에 실제로 들어 있는 태그만, 글 수 많은 순으로 남긴다.
+ *   - 태그 칩은 지금 조건(카테고리 · 읽음 상태 · 반응·댓글 · 출처 · 검색어 · 이미 선택한 다른 태그)을
+ *     만족하는 글에 실제로 들어 있는 태그만, 글 수 많은 순으로 남긴다.
  *   - 출처 버튼의 편수도 다른 조건이 바뀔 때마다 다시 세고, 조건에 없는 출처는 숨긴다.
  *   - 조건이 바뀌어 사라진 태그·출처 선택은 자동으로 풀어 0건에 갇히지 않게 한다.
  */
 
 type Status = 'all' | 'unread' | 'read';
+/** 반응·댓글 필터 — 반응이나 댓글이 남은 글만 모아 본다. */
+type Activity = 'all' | 'engaged' | 'reactions' | 'comments';
 
 interface State {
   category: string;
   status: Status;
+  activity: Activity;
   source: string;
   /** 선택한 태그 (원래 표기 유지) */
   tags: string[];
@@ -61,6 +64,7 @@ function init(container: HTMLElement) {
   const items = Array.from(list.querySelectorAll<HTMLElement>('[data-note]'));
   const categoryButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-category]'));
   const statusButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-status]'));
+  const activityButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-activity]'));
   const sourceButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-source]'));
   const tagButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tag]'));
   const searchInput = root.querySelector<HTMLInputElement>('[data-search]');
@@ -113,6 +117,8 @@ function init(container: HTMLElement) {
   const params = new URLSearchParams(window.location.search);
   const validStatus = (value: string | null): Status =>
     value === 'read' || value === 'unread' ? value : 'all';
+  const validActivity = (value: string | null): Activity =>
+    value === 'engaged' || value === 'reactions' || value === 'comments' ? value : 'all';
   const validSort = (value: string | null): string =>
     ['published-desc', 'published-asc', 'reactions-desc', 'comments-desc', 'title'].includes(value ?? '')
       ? (value as string)
@@ -150,6 +156,7 @@ function init(container: HTMLElement) {
   const state: State = {
     category: validCategory,
     status: validStatus(params.get('status')),
+    activity: validActivity(params.get('activity')),
     source: validSource,
     tags: initialTags,
     q: params.get('q') ?? '',
@@ -214,6 +221,9 @@ function init(container: HTMLElement) {
     for (const button of statusButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.status === state.status));
     }
+    for (const button of activityButtons) {
+      button.setAttribute('aria-pressed', String((button.dataset.activity ?? 'all') === state.activity));
+    }
     for (const button of sourceButtons) {
       button.setAttribute('aria-pressed', String((button.dataset.source ?? 'all') === state.source));
     }
@@ -242,6 +252,7 @@ function init(container: HTMLElement) {
     return (
       (state.category !== 'all' ? 1 : 0) +
       (state.status !== 'all' ? 1 : 0) +
+      (state.activity !== 'all' ? 1 : 0) +
       (state.source !== 'all' ? 1 : 0) +
       state.tags.length
     );
@@ -277,6 +288,15 @@ function init(container: HTMLElement) {
         label: labelOf(button, state.status),
         clear: () => {
           state.status = 'all';
+        },
+      });
+    }
+    if (state.activity !== 'all') {
+      const button = activityButtons.find((candidate) => candidate.dataset.activity === state.activity);
+      items.push({
+        label: labelOf(button, state.activity),
+        clear: () => {
+          state.activity = 'all';
         },
       });
     }
@@ -326,6 +346,7 @@ function init(container: HTMLElement) {
     const next = new URLSearchParams();
     if (state.category !== 'all') next.set('category', state.category);
     if (state.status !== 'all') next.set('status', state.status);
+    if (state.activity !== 'all') next.set('activity', state.activity);
     if (state.source !== 'all') next.set('source', state.source);
     if (state.tags.length > 0) next.set('tags', state.tags.join(','));
     const query = state.q.trim();
@@ -401,12 +422,29 @@ function init(container: HTMLElement) {
     }
   }
 
+  /** 지금 고른 반응·댓글 조건을 만족하는지 */
+  function activityOk(meta: ItemMeta): boolean {
+    switch (state.activity) {
+      case 'engaged':
+        return meta.reactions > 0 || meta.comments > 0;
+      case 'reactions':
+        return meta.reactions > 0;
+      case 'comments':
+        return meta.comments > 0;
+      default:
+        return true;
+    }
+  }
+
   function apply() {
     const query = state.q.trim().toLowerCase();
+    // activity 는 status 처럼 사용자가 명시적으로 고른 조건이라 0건이어도 선택을 유지하고,
+    // 다른 조건으로 좁힌 목록(태그·출처)의 셈에 반영한다.
     const base = metas.filter(
       (meta) =>
         (state.category === 'all' || meta.category === state.category) &&
         (state.status === 'all' || meta.status === state.status) &&
+        activityOk(meta) &&
         (!query || meta.search.includes(query)),
     );
     const baseSet = new Set(base);
@@ -463,6 +501,13 @@ function init(container: HTMLElement) {
   for (const button of statusButtons) {
     button.addEventListener('click', () => {
       state.status = (button.dataset.status as Status) ?? 'all';
+      apply();
+    });
+  }
+
+  for (const button of activityButtons) {
+    button.addEventListener('click', () => {
+      state.activity = (button.dataset.activity as Activity) ?? 'all';
       apply();
     });
   }
