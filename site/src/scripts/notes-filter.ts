@@ -78,7 +78,6 @@ function init(container: HTMLElement) {
   const moreToggle = root.querySelector<HTMLButtonElement>('[data-filter-more-toggle]');
   const morePanel = root.querySelector<HTMLElement>('[data-filter-more]');
   const moreLabel = root.querySelector<HTMLElement>('[data-filter-more-label]');
-  const moreCount = root.querySelector<HTMLElement>('[data-filter-more-count]');
 
   // 처음에 펼쳐 보여 줄 태그 수는 FilterBar 가 내려 준다.
   const limit = Number(tagList?.dataset.tagLimit ?? '');
@@ -246,24 +245,13 @@ function init(container: HTMLElement) {
     }
   }
 
-  /** 접어 둔 '더보기' 안에 걸려 있는 필터 수 — 반응·댓글 1 + 출처 1 + 태그 수. */
-  function hiddenFilterCount(): number {
-    return (state.activity !== 'all' ? 1 : 0) + (state.source !== 'all' ? 1 : 0) + state.tags.length;
-  }
-
   /**
-   * '더보기' 토글의 숨김·라벨(더보기/접기)·개수를 지금 상태에 맞춘다.
-   * 접혀 있을 때만 개수를 보여 주고, 펼쳐 있으면 각 줄이 이미 보이니 숨기다.
+   * '더보기' 토글의 숨김·라벨(더보기/접기)을 지금 상태에 맞춘다.
    */
   function syncMore() {
     if (morePanel) morePanel.hidden = !moreExpanded;
     if (moreToggle) moreToggle.setAttribute('aria-expanded', String(moreExpanded));
     if (moreLabel) moreLabel.textContent = moreExpanded ? '접기' : '더보기';
-    if (moreCount) {
-      const count = hiddenFilterCount();
-      moreCount.textContent = count > 0 ? String(count) : '';
-      moreCount.hidden = count === 0 || moreExpanded;
-    }
   }
 
   function syncUrl() {
