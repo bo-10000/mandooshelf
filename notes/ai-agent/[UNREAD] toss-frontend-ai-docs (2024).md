@@ -3,7 +3,7 @@ title: "토스 프론트엔드 개발자들이 더 이상 문서를 찾지 않�
 published_at: "2024-11-15"
 source: "TOSS Tech"
 url: "https://toss.tech/article/toss-frontend-ai-docs"
-tags: [ai-agent, knowledge-management, rag, developer-experience]
+tags: [ai-agent, rag, knowledge-management, developer-tooling]
 status: unread
 ---
 

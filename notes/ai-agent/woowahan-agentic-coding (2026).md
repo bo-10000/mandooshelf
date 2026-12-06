@@ -3,7 +3,7 @@ title: "AI에게 일머리 가르치기 ② 에이전틱 코딩: AI는 왜 자�
 published_at: "2026-11-30"
 source: "우아한형제들 기술블로그"
 url: "https://techblog.woowahan.com/28696/"
-tags: [ai-agent, coding-agents, workflow, ci]
+tags: [ai-agent, coding-agents, workflow]
 status: read
 read_at: "2026-12-04"
 ---

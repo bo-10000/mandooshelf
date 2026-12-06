@@ -3,7 +3,7 @@ title: "13년치 회사 기억을 먹은 AI: 아임웹의 Knowledge DB 곰타운
 published_at: 2026-04-16
 source: "아임웹 테크"
 url: "https://tech.imweb.me/posts/ai-knowledge-db-context/"
-tags: [ai-agent, knowledge-management, internal-tools, sre]
+tags: [ai-agent, knowledge-management, operations]
 status: unread
 ---
 

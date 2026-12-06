@@ -3,7 +3,7 @@ title: "고친 화면을 에이전트가 직접 눌러 본다: 당근 Slipper로
 published_at: "2026-11-30"
 source: "당근 테크"
 url: "https://medium.com/daangn/slipper-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EB%A1%9C-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EC%95%B1%EC%9D%84-%EB%94%94%EB%B2%84%EA%B9%85%ED%95%98%EA%B3%A0-%ED%85%8C%EC%8A%A4%ED%8A%B8%ED%95%98%EA%B8%B0-042a562b9938"
-tags: [ai-agent, coding-agents, mobile-testing, mcp]
+tags: [ai-agent, coding-agents, mcp]
 status: unread
 ---
 

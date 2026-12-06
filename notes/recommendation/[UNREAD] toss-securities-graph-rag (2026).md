@@ -3,7 +3,7 @@ title: "토스증권 추천과 검색은 어떻게 진화하고 있을까?"
 published_at: "2026-08-26"
 source: "TOSS Tech"
 url: "https://toss.tech/article/tech_talk_talk_3"
-tags: [recommendation, rag, knowledge-graph, search]
+tags: [rag, knowledge-graph, retrieval, personalization]
 status: unread
 ---
 

@@ -3,7 +3,7 @@ title: "지식 접근 비용을 0에 가깝게: 사람이 쓰는 위키를 포�
 published_at: 2026-08-20
 source: "프리윌린 블로그"
 url: "https://blog.apps.freewheelin.io/tech9"
-tags: [ai-agent, knowledge-management, documentation, automation]
+tags: [ai-agent, knowledge-management, workflow]
 status: unread
 ---
 

@@ -3,7 +3,7 @@ title: "AI에게 도메인을 가르치다 두 번 갈아엎은 이야기: LLM W
 published_at: 2026-05-21
 source: "컬리 기술 블로그"
 url: "https://helloworld.kurly.com/blog/2026-delivery-domain-rag/"
-tags: [ai-agent, rag, knowledge-management, retrieval]
+tags: [rag, knowledge-management, retrieval]
 status: unread
 ---
 

@@ -3,7 +3,7 @@ title: "환경변수에 스키마를: Varlock이 Cloudflare에 합류한다"
 published_at: "2026-12-02"
 source: "Cloudflare Blog"
 url: "https://blog.cloudflare.com/varlock-joins-cloudflare/"
-tags: [secrets-management, env-config, developer-tooling, ai-agent]
+tags: [security, developer-tooling, ai-agent]
 status: read
 read_at: "2026-12-03"
 ---

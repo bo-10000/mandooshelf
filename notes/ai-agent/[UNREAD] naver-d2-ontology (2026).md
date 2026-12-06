@@ -3,7 +3,7 @@ title: "온톨로지, 구축에서 활용까지: 질문이 답을 설계한다"
 published_at: "2026-11-19"
 source: "NAVER D2"
 url: "https://d2.naver.com/helloworld/5037527"
-tags: [ai-agent, ontology, knowledge-graph, llm]
+tags: [ontology, knowledge-graph, llm]
 status: unread
 ---
 

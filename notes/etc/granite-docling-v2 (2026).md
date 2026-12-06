@@ -3,7 +3,7 @@ title: "문서를 글자가 아니라 구조로: IBM Granite Docling V2 (2B·500
 published_at: "2026-11-30"
 source: "Hugging Face · IBM Granite"
 url: "https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models"
-tags: [document-ai, vlm, docling, rag]
+tags: [rag, retrieval]
 status: read
 read_at: "2026-12-01"
 ---

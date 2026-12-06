@@ -3,7 +3,7 @@ title: "TASTE, 토스의 추천 파운데이션 플랫폼"
 published_at: 2026-11-09
 source: "TOSS Tech"
 url: "https://toss.tech/article/taste"
-tags: [foundation-model, multi-task-learning, personalization]
+tags: [foundation-model, multi-task-learning, personalization, user-representation]
 status: read
 read_at: 2026-11-21
 ---

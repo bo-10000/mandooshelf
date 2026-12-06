@@ -3,7 +3,7 @@ title: "켜져만 있던 린트가 다시 일하게 되기까지: ESLint에서 o
 published_at: "2026-12-01"
 source: "우아한형제들 기술블로그"
 url: "https://techblog.woowahan.com/28843/"
-tags: [lint, oxlint, ai-rules, developer-tooling]
+tags: [lint, developer-tooling, coding-agents]
 status: unread
 ---
 

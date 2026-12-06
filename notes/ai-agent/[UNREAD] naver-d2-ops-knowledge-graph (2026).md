@@ -3,7 +3,7 @@ title: "운영자의 시간을 아끼는 AI 에이전트 1부: RCA·Q&A 운영 �
 published_at: "2026-11-25"
 source: "NAVER D2"
 url: "https://d2.naver.com/helloworld/6934862"
-tags: [ai-agent, knowledge-graph, operations, llm]
+tags: [knowledge-graph, operations, llm]
 status: unread
 ---
 

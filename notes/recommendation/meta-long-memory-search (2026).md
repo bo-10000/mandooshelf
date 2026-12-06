@@ -3,7 +3,7 @@ title: "Meta Long Memory Search Modeling: 광고 추천에 LLM의 검색(RAG)을
 published_at: 2026-12-04
 source: "Meta Engineering"
 url: "https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/"
-tags: [rag, ranking, ads-ranking, serving]
+tags: [rag, ranking, serving]
 status: read
 read_at: "2026-12-05"
 ---
