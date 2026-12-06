@@ -7,6 +7,8 @@
  *   - 태그 칩은 지금 조건(카테고리 · 읽음 상태 · 반응·댓글 · 출처 · 검색어 · 이미 선택한 다른 태그)을
  *     만족하는 글에 실제로 들어 있는 태그만, 글 수 많은 순으로 남긴다.
  *   - 출처 버튼의 편수도 다른 조건이 바뀔 때마다 다시 세고, 조건에 없는 출처는 숨긴다.
+ *   - 카테고리·읽음 상태·반응·댓글 버튼의 편수도 Faceted Count 로 다시 센다 —
+ *     그 그룹의 조건만 빼고 나머지 확정된 조건을 모두 만족하는 글 수. 0편이어도 숨기지 않는다.
  *   - 조건이 바뀌어 사라진 태그·출처 선택은 자동으로 풀어 0건에 갇히지 않게 한다.
  */
 
@@ -334,6 +336,23 @@ function init(container: HTMLElement) {
     }
   }
 
+  /**
+   * 카테고리·읽음 상태·반응·댓글 버튼의 편수 갱신 — Faceted Count.
+   * 각 버튼은 자기 그룹의 조건만 빼고 나머지 확정된 조건을 모두 만족하는 글 수를 보여 준다.
+   * 사용자가 명시적으로 고른 필터라 0편이어도 숨기지 않고 선택 상태를 유지한다.
+   */
+  function renderGroupCounts(
+    buttons: HTMLButtonElement[],
+    counts: Map<string, number>,
+    group: 'category' | 'status' | 'activity',
+  ) {
+    for (const button of buttons) {
+      const key = button.dataset[group] ?? 'all';
+      const countEl = button.querySelector<HTMLElement>(`[data-${group}-count]`);
+      if (countEl) countEl.textContent = String(counts.get(key) ?? 0);
+    }
+  }
+
   /** 지금 고른 반응·댓글 조건을 만족하는지 */
   function activityOk(meta: ItemMeta): boolean {
     switch (state.activity) {
@@ -382,6 +401,41 @@ function init(container: HTMLElement) {
     }
     if (state.source !== 'all' && !sourceCounts.has(state.source)) state.source = 'all';
 
+    // Faceted Count — 태그·출처 자동 해제까지 끝난 확정 state 기준으로, 각 그룹은
+    // 자기 조건만 빼고 나머지 조건(category·status·activity·source·tags·q)을 모두 만족하는 글 수를 센다.
+    const facetCategory = new Map<string, number>();
+    const facetStatus = new Map<string, number>();
+    const facetActivity = new Map<string, number>();
+    const bump = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1);
+    for (const meta of metas) {
+      if (!tagsOk(meta)) continue;
+      if (query && !meta.search.includes(query)) continue;
+      if (state.source !== 'all' && meta.source !== state.source) continue;
+      const categoryOk = state.category === 'all' || meta.category === state.category;
+      const statusOk = state.status === 'all' || meta.status === state.status;
+      const filterActivityOk = activityOk(meta);
+
+      // 카테고리 줄 — category 조건만 빼고 센다.
+      if (statusOk && filterActivityOk) {
+        bump(facetCategory, 'all');
+        bump(facetCategory, meta.category);
+      }
+
+      // 읽음 상태 줄 — status 조건만 빼고 센다.
+      if (categoryOk && filterActivityOk) {
+        bump(facetStatus, 'all');
+        bump(facetStatus, meta.status);
+      }
+
+      // 반응·댓글 줄 — activity 조건만 빼고 센다.
+      if (categoryOk && statusOk) {
+        bump(facetActivity, 'all');
+        if (meta.reactions > 0 || meta.comments > 0) bump(facetActivity, 'engaged');
+        if (meta.reactions > 0) bump(facetActivity, 'reactions');
+        if (meta.comments > 0) bump(facetActivity, 'comments');
+      }
+    }
+
     let visible = 0;
     const counts = new Map<string, number>();
 
@@ -397,6 +451,9 @@ function init(container: HTMLElement) {
     if (empty) empty.hidden = visible !== 0;
     renderSources(sourceCounts);
     renderTags(counts, new Set(activeTags));
+    renderGroupCounts(categoryButtons, facetCategory, 'category');
+    renderGroupCounts(statusButtons, facetStatus, 'status');
+    renderGroupCounts(activityButtons, facetActivity, 'activity');
     syncControls();
     syncClearButton();
     syncMore();
