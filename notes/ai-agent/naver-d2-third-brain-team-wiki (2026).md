@@ -4,7 +4,8 @@ published_at: 2026-11-19
 source: "NAVER D2"
 url: "https://d2.naver.com/helloworld/2622882"
 tags: [ai-agent, knowledge-management, workflow]
-status: unread
+status: read
+read_at: "2026-12-06"
 ---
 
 ## 한 줄 요약
