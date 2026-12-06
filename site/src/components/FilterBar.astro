@@ -40,15 +40,9 @@ const VISIBLE_TAGS = 12;
         </svg>
       </button>
     </form>
-
-    <button class="filter__toggle" type="button" data-filter-toggle aria-expanded="false" aria-controls="filter-panel">
-      필터<span class="filter__toggle-count" data-filter-toggle-count hidden></span>
-    </button>
   </div>
 
-  <div class="filter__active" data-active-filters hidden></div>
-
-  <div class="filter__panel" id="filter-panel" data-filter-panel hidden>
+  <div class="filter__panel">
     <div class="filter__row">
       <div class="segmented segmented--scroll" role="group" aria-label="카테고리 필터">
         <button class="segmented__button" type="button" data-category="all" aria-pressed="true">
