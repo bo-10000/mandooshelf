@@ -160,6 +160,9 @@ const CATEGORY_META: Record<string, { title: string }> = {
   'ai-agent': {
     title: 'AI 에이전트',
   },
+  knowledge: {
+    title: '지식·온톨로지',
+  },
   engineering: {
     title: '엔지니어링',
   },
