@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FilterBar from '../../components/FilterBar.astro';
+import CategoryGuide from '../../components/CategoryGuide.astro';
 import NoteList from '../../components/NoteList.astro';
 import { getAllNotes, getCategories, href, sourceCounts, tagCounts } from '../../lib/notes';
 
@@ -21,6 +22,8 @@ const tags = tagCounts(notes);
   <h1 class="sr-only">모든 글</h1>
 
   <FilterBar notes={notes} categories={categories} sources={sources} tags={tags} />
+
+  <CategoryGuide notes={notes} />
 
   <div class="list-block">
     <NoteList notes={notes} showCategory emptyTitle="일치하는 글 없음" />

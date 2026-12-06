@@ -1,0 +1,178 @@
+---
+/**
+ * 카테고리 '읽는 순서 · 소분류' 가이드 — 접힘 상태로 두고 누르면 펼친다.
+ *
+ * `CATEGORY_GUIDES`(lib/guides.ts) 를 그대로 읽어 그리므로, 가이드에 적힌 글은
+ * 빌드 시점의 frontmatter(제목·읽음 상태)와 URL 을 그대로 가져온다.
+ * 글을 찾지 못하면(슬러그 오타·삭제) 링크 없이 이름만 남기고 빌드 로그에 알린다.
+ */
+import { CATEGORY_GUIDES, type CategoryGuideItem } from '../lib/guides';
+import type { Note } from '../lib/notes';
+
+interface Props {
+  notes: Note[];
+}
+
+const { notes } = Astro.props;
+
+const byKey = new Map(notes.map((note) => [`${note.category}/${note.slug}`, note]));
+
+interface ItemView extends CategoryGuideItem {
+  note?: Note;
+  title: string;
+}
+
+function resolve(item: CategoryGuideItem): ItemView {
+  const note = byKey.get(`${item.category}/${item.slug}`);
+  if (!note) console.warn(`[category-guide] 글을 찾지 못했습니다: ${item.category}/${item.slug}`);
+  return { ...item, note, title: item.label };
+}
+
+/** `점` 처럼 백틱으로 감싼 조각만 <code> 로 그린다. */
+function inlineParts(text: string): { code: boolean; text: string }[] {
+  return text
+    .split(/(`[^`]+`)/g)
+    .filter((part) => part !== '')
+    .map((part) =>
+      part.startsWith('`') && part.endsWith('`') && part.length > 2
+        ? { code: true, text: part.slice(1, -1) }
+        : { code: false, text: part },
+    );
+}
+
+const guides = Object.values(CATEGORY_GUIDES).map((guide) => {
+  const groups = guide.groups.map((group) => ({
+    ...group,
+    items: group.items.map(resolve),
+  }));
+  const main = groups.flatMap((group) => group.items);
+  const extras = guide.extras.items.map(resolve);
+  const total = main.filter((item) => item.note).length;
+  const read = main.filter((item) => item.note?.isRead).length;
+  let number = 0;
+
+  return {
+    ...guide,
+    groups: groups.map((group) => ({
+      ...group,
+      items: group.items.map((item) => ({ ...item, number: (number += 1) })),
+    })),
+    extras: { ...guide.extras, items: extras },
+    total,
+    read,
+  };
+});
+---
+
+{
+  guides.map((guide) => (
+    <details class="category-guide" data-category-guide={guide.category} hidden>
+      <summary class="category-guide__toggle">
+        <span class="category-guide__icon" aria-hidden="true">
+          📖
+        </span>
+        <span class="category-guide__toggle-text">
+          <span class="category-guide__toggle-title">{guide.title} 읽는 순서 · 소분류 보기</span>
+          <span class="category-guide__toggle-meta">
+            {guide.total}편 · 읽음 {guide.read} · {guide.groups.length}갈래
+          </span>
+        </span>
+        <svg
+          class="category-guide__chevron"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+
+      <div class="category-guide__body">
+        <p class="category-guide__summary">{guide.summary}</p>
+
+        {guide.groups.map((group) => (
+          <section class="guide-group">
+            <h3 class="guide-group__head">
+              <span class="guide-group__no" aria-hidden="true">
+                {group.no}
+              </span>
+              <span class="guide-group__label">
+                <span class="guide-group__title">{group.title}</span>
+                <span class="guide-group__note">{group.note}</span>
+              </span>
+            </h3>
+            <ol class="guide-list">
+              {group.items.map((item) => (
+                <li class="guide-item">
+                  <span class="guide-item__no" aria-hidden="true">
+                    {item.number}
+                  </span>
+                  <div class="guide-item__main">
+                    <div class="guide-item__title-row">
+                      {item.note ? (
+                        <a class="guide-item__title" href={item.note.href} title={item.note.title}>
+                          {item.title}
+                        </a>
+                      ) : (
+                        <span class="guide-item__title">{item.title}</span>
+                      )}
+                      {item.note && (
+                        <span class:list={['badge', item.note.isRead ? 'badge--read' : 'badge--unread']}>
+                          <span class="badge__dot" aria-hidden="true" />
+                          {item.note.isRead ? '읽음' : '안 읽음'}
+                        </span>
+                      )}
+                    </div>
+                    <p class="guide-item__point">
+                      {inlineParts(item.point).map((part) =>
+                        part.code ? <code>{part.text}</code> : part.text,
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+
+        <section class="guide-group guide-group--extras">
+          <h3 class="guide-group__head">
+            <span class="guide-group__title">{guide.extras.title}</span>
+          </h3>
+          <ul class="guide-list guide-list--extras">
+            {guide.extras.items.map((item) => (
+              <li class="guide-item guide-item--extra">
+                <div class="guide-item__main">
+                  <div class="guide-item__title-row">
+                    {item.note ? (
+                      <a class="guide-item__title" href={item.note.href} title={item.note.title}>
+                        {item.title}
+                      </a>
+                    ) : (
+                      <span class="guide-item__title">{item.title}</span>
+                    )}
+                    {item.note && (
+                      <span class:list={['badge', item.note.isRead ? 'badge--read' : 'badge--unread']}>
+                        <span class="badge__dot" aria-hidden="true" />
+                        {item.note.isRead ? '읽음' : '안 읽음'}
+                      </span>
+                    )}
+                  </div>
+                  <p class="guide-item__point">
+                    {inlineParts(item.point).map((part) =>
+                      part.code ? <code>{part.text}</code> : part.text,
+                    )}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </details>
+  ))
+}

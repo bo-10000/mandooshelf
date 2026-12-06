@@ -80,6 +80,8 @@ function init(container: HTMLElement) {
   const moreToggle = root.querySelector<HTMLButtonElement>('[data-filter-more-toggle]');
   const morePanel = root.querySelector<HTMLElement>('[data-filter-more]');
   const moreLabel = root.querySelector<HTMLElement>('[data-filter-more-label]');
+  // 카테고리 '읽는 순서' 가이드 — 필터 바깥(필터 아래·목록 위)에 있어 문서에서 찾는다.
+  const guideBlocks = Array.from(document.querySelectorAll<HTMLElement>('[data-category-guide]'));
 
   // 처음에 펼쳐 보여 줄 태그 수는 FilterBar 가 내려 준다.
   const limit = Number(tagList?.dataset.tagLimit ?? '');
@@ -254,6 +256,16 @@ function init(container: HTMLElement) {
     if (morePanel) morePanel.hidden = !moreExpanded;
     if (moreToggle) moreToggle.setAttribute('aria-expanded', String(moreExpanded));
     if (moreLabel) moreLabel.textContent = moreExpanded ? '접기' : '더보기';
+  }
+
+  /**
+   * 카테고리 '읽는 순서' 가이드 — 그 카테고리를 골랐을 때만 보인다.
+   * '전체'나 다른 카테고리로 바뀌면 숨기고, 접힘/펼침 상태는 그대로 둔다.
+   */
+  function syncGuides() {
+    for (const guide of guideBlocks) {
+      guide.hidden = state.category !== (guide.dataset.categoryGuide ?? '');
+    }
   }
 
   function syncUrl() {
@@ -457,6 +469,7 @@ function init(container: HTMLElement) {
     syncControls();
     syncClearButton();
     syncMore();
+    syncGuides();
     syncUrl();
   }
 

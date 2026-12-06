@@ -5,6 +5,34 @@
 
 [← 전체 목록으로 돌아가기](../../README.md)
 
+## 📖 읽는 순서 · 소분류
+
+처음부터 다 읽을 필요는 없습니다. 지금 하려는 일에 맞는 갈래부터 보면 됩니다.
+위로 갈수록 가볍게 시작하고, 아래로 갈수록 관계와 추론으로 들어갑니다. ①은 위키와 git만으로 오늘 시작할 수 있는 이야기, ②는 그 위키가 커져서 검색이 필요해질 때, ③은 "왜 그렇게 연결되는가"까지 묻기 시작할 때 보면 됩니다.
+
+**① 팀 위키 · `grep` / 인덱스 기반** — Vector DB 없이 시작하는 실전형
+
+1. [배민 ① 지식저장소](woowahan-ai-knowledge-repo%20(2026).md) — AI가 왜 그럴듯하게 틀리는지, 문제를 지식 저장소로 정의한 출발점
+2. [NAVER D2 Third Brain](naver-d2-third-brain-team-wiki%20(2026).md) — 220장 팀 위키·스킬 4개·`worktree` 운영
+3. [LINE LLM Wiki SSOT](%5BUNREAD%5D%20line-llm-wiki-knowledge-ssot%20(2026).md) — 코드를 근거로 문서를 스스로 최신화하는 SSOT 구조
+
+**② 위키 + Vector DB · RAG 확장형** — 동의어·대규모 사내 지식 대응
+
+4. [컬리 LLM Wiki + RAG 혼합기](%5BUNREAD%5D%20kurly-llm-wiki-rag%20(2026).md) — `sqlite-vec` + `FTS5` 혼합으로 두 번 갈아엎은 과정
+5. [프리윌린 AI 위키](%5BUNREAD%5D%20freewheelin-ai-knowledge-wiki%20(2026).md) — 갱신 94% 자동화 + QMD 벡터 인덱싱
+6. [아임웹 Knowledge DB GOM](%5BUNREAD%5D%20imweb-knowledge-db-gom%20(2026).md) — 13년 치 회사 기억을 모은 사내 지식 DB, 작업 전 맥락 조회까지
+7. [실리콘투 도메인 지식 MCP 게이트웨이](%5BUNREAD%5D%20silicon2-domain-knowledge-mcp-gateway%20(2026).md) — `BGE-M3` + `pgvector` + `FTS5` 하이브리드가 사내 표준이 된 과정
+8. [토스 박씨·실록봇](%5BUNREAD%5D%20toss-frontend-ai-docs%20(2024).md) — 문서를 찾지 않게 만든 사내 검색·봇, 쓰는 일과 묻는 일의 순환
+
+**③ 온톨로지 · 지식그래프(GraphRAG)** — 관계망·추론 단계
+
+9. [NAVER D2 온톨로지](%5BUNREAD%5D%20naver-d2-ontology%20(2026).md) — 온톨로지 구축에서 활용까지, 개념을 먼저 잡는 글
+10. [NAVER D2 운영 지식그래프](%5BUNREAD%5D%20naver-d2-ops-knowledge-graph%20(2026).md) — 운영자 시간을 아끼는 그래프 기반 에이전트(RCA·Q&A)
+11. [Lowell Knowledge Graph](%5BUNREAD%5D%20llm-augmented-knowledge-graph-construction%20(2026).md) — LLM으로 지식그래프 구축하기, LLM Proposes, Code Decides
+12. [임프런 GraphRAG Part 6](%5BUNREAD%5D%20graphrag-llm-knowledge-graph-build%20(2026).md) — 그래프 RAG 파이프라인 구현, 엔티티·관계 추출부터 검증까지
+
+- *(참고)* [토스증권 그래프 RAG](../recommendation/%5BUNREAD%5D%20toss-securities-graph-rag%20(2026).md) — 추천·검색에서의 GraphRAG 적용 사례, 금융 온톨로지 위 서브그래프 탐색
+
 ## 읽음 (2)
 
 - [부족한 건 모델이 아니라 팀 문서였다: 팀 공유 지식층 Third Brain 구축기 (2026)](naver-d2-third-brain-team-wiki%20(2026).md) — 알람 대응 에이전트가 팀이 아는 답(삭제된 데이터에 대한 정상 요청, 담당자 변경)을 못 맞힌 원인은 모델 성능이 아니라 팀 지식이 코드·로그·문서 어디에도 없고 사람 머릿속·이슈·메신저·개인 메모 네 곳에 흩어져 있어서라는 진단에서 출발한 NAVER 테크 플랫폼(Observability) 팀의 구축기. Confluence+임베딩보다 문서 220장 규모에서는 git과 grep이 맞다며 마크다운을 강제하는 GitHub Wiki로 옮기고, 라우팅 인덱스·쓰기 컨벤션·지식 페이지(한 문서 한 유형, Diátaxis) 3단 위에 스킬 4개(진입·초기 연결·조회·수정)를 얹어 초안 → 사람 승인 → `push`(Human-in-the-Loop)로 운영했으며, 반년 동안 커밋 800건 가까이가 쌓이는 동안 사람이 새로 지킬 절차는 늘지 않았다. 스킬 유무로 성공률 60% → 100%, 없을 때는 걸리는 시간이 3배였다는 테스트셋 결과도 함께 정리했다.

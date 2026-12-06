@@ -2053,6 +2053,274 @@ html.dark .astro-code span {
   margin-top: var(--space-7);
 }
 
+/* ------------------------- 카테고리 읽는 순서 가이드 ------------------------- */
+
+/*
+ * 검색에서 카테고리를 하나 골랐을 때만 필터 아래에 붙는다(JS 가 hidden 을 푼다).
+ * 기본은 접힘 — 요약 줄만 보이고, 누르면 소분류와 순서가 펼쳐진다.
+ */
+.category-guide {
+  margin-top: var(--space-7);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.category-guide[hidden] {
+  display: none;
+}
+
+.category-guide__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.category-guide__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.category-guide__toggle:hover {
+  background: var(--surface-2);
+}
+
+.category-guide__icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.category-guide__toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.category-guide__toggle-title {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+}
+
+.category-guide__toggle-meta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.category-guide__chevron {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+
+.category-guide[open] .category-guide__chevron {
+  transform: rotate(180deg);
+}
+
+.category-guide[open] .category-guide__toggle {
+  border-bottom: 1px solid var(--line);
+}
+
+.category-guide__body {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-5);
+  background: var(--bg);
+}
+
+.category-guide__summary {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--fg-1);
+}
+
+.guide-group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.guide-group__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  color: var(--fg);
+}
+
+.guide-group__label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.guide-group__no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.guide-group__note {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.guide-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: background 0.14s ease;
+}
+
+.guide-item:hover {
+  background: var(--surface-2);
+}
+
+.guide-item__no {
+  flex-shrink: 0;
+  width: 18px;
+  margin-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-item__main {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.guide-item__title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.guide-item__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+a.guide-item__title:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.guide-item__point {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* 읽음 상태 — 카드 뱃지보다 한 걸음 조용하게. 안 읽음이 기본값이라 주황색을 도드라지게 두지 않는다. */
+.guide-item .badge {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 550;
+  color: var(--muted);
+}
+
+.guide-item .badge--unread {
+  color: var(--unread);
+}
+
+.guide-item .badge__dot {
+  width: 4px;
+  height: 4px;
+}
+
+.guide-item__point code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--fg-1);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 3px;
+}
+
+/* 참고 — 이 카테고리 밖에서 같이 보면 좋은 글. 구분선만 옅게 둔다. */
+.guide-group--extras {
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--line-strong);
+}
+
+.guide-list--extras {
+  margin-left: 0;
+}
+
+.guide-item--extra {
+  padding-left: var(--space-3);
+}
+
+@media (max-width: 520px) {
+  .category-guide__toggle {
+    padding: var(--space-4);
+    gap: var(--space-2);
+  }
+  .category-guide__body {
+    padding: var(--space-4);
+    gap: var(--space-5);
+  }
+  .guide-item {
+    padding-inline: 0;
+  }
+  .guide-item:hover {
+    background: transparent;
+  }
+}
+
+
 /* --------------------------------- 유틸 --------------------------------- */
 
 .sr-only {
