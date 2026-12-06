@@ -27,13 +27,13 @@ Cloudflare가 **존(zone) 단위 토글 하나로 AI Search 인스턴스를 만�
 ### 1) 켜기
 
 - Cloudflare 대시보드의 존 페이지 > Quick Actions에 `Search for Agents` 스위치가 생겼다(API로도 켤 수 있다).
-- 켜면 계정에 AI Search 인스턴스가 만들어지고, 그때부터 크롤링·인덱싱이 알아서 돈다.
+- 켜면 끝이다. 따로 설정하거나 연결할 것이 없다.
 
 ![Cloudflare 대시보드 Quick Actions의 Search for Agents 토글 — 켜면 인스턴스가 Ready로 표시된다](/mandooshelf/images/cloudflare-search-for-agents-2026/01-dashboard-toggle.png)
 
 ### 2) 인덱싱 — 답변 생성만 뺀 RAG
 
-- 인스턴스는 **기본 설정으로** 생성되고 크롤링이 시작된다. 크롤링한 페이지를 텍스트 조각(chunk)으로 자른 뒤, 의미 검색용 벡터(**1,024차원**)와 키워드(full-text) 인덱스를 만들어 저장한다.
+- 켜는 순간 계정에 AI Search 인스턴스가 **기본 설정으로** 만들어지고 크롤링이 시작된다. 크롤링한 페이지를 텍스트 조각(chunk)으로 자른 뒤, 의미 검색용 벡터(**1,024차원**)와 키워드(full-text) 인덱스를 만들어 저장한다.
 - 검색 요청이 오면 질문을 벡터로 바꿔 **의미가 가까운 조각(semantic)** 과 **단어가 겹치는 조각(full-text)** 을 함께 찾고, 옵션(rerank)에 따라 순위를 한 번 더 다듬은 다음 점수 높은 조각을 마크다운으로 묶어 돌려준다.
 - **답변은 만들지 않는다.** "에이전트에게는 이미 모델과 대화가 있으니, 사이트는 관련 정보만 주면 된다"는 설계다. 다른 AI의 답변을 끼워 넣는 대신 검색된 재료를 그대로 넘긴다.
 - rerank 켜기, 캐시 설정 같은 옵션은 나중에 바꿀 수 있고, 인스턴스는 대시보드에서 바로 열거나 계정의 **AI > AI Search** 목록에서도 볼 수 있다. Cloudflare 자사 블로그 인스턴스는 페이지 10.27k를 인덱싱해 벡터 10,369개(1,024차원)·저장 2.53GB·크롤 1시간 39분이 걸렸다.
@@ -99,7 +99,7 @@ curl --get "https://developers.cloudflare.com/.well-known/search" \
 ## docs/artifacts/index.md (score: 0.951)
 ```
 
-- **`QUERY`** 는 검색 조건을 요청 본문에 실어 보내는 새 메서드다. URL 길이·인코딩에 묶이지 않고, 평문이나 JSON을 그대로 보낼 수 있다.
+- **`QUERY`** 는 검색 조건을 요청 본문에 실어 보내는 메서드다. 질문을 평문이나 JSON으로 그대로 담을 수 있다.
 
 ```bash
 curl -X QUERY 'https://developers.cloudflare.com/.well-known/search' \
@@ -134,7 +134,7 @@ curl -X QUERY 'https://developers.cloudflare.com/.well-known/search' \
 - **맞는 곳**: 공개된 텍스트 위주 사이트 — 개발 문서, 기술 블로그, 뉴스, 가이드, FAQ처럼 자주 안 바뀌는 글.
 - **안 맞는 곳**:
   - 로그인해야 보이는 마이페이지·사내 대시보드
-  - 실시간 재고·좌석·시세처럼 1초마다 바뀌는 페이지(크롤 시차 때문에 품절 상품을 있다고 답할 수 있다)
+  - 실시간 재고·좌석·시세처럼 1초마다 바뀌는 페이지
   - 상세페이지가 통이미지인 쇼핑몰(사이즈표·성분표가 JPG로 박혀 있으면 텍스트로 못 읽는다), 옵션·회원 등급에 따라 가격·쿠폰이 달라지는 화면
 - 쇼핑몰도 반품·교환 규정이나 FAQ 같은 고정 안내를 찾는 데는 쓸 수 있지만, 상품 비교·구매 단계는 결국 브라우저로 직접 확인하거나 쇼핑몰 전용 API를 써야 한다.
 
@@ -155,8 +155,8 @@ curl -X QUERY 'https://developers.cloudflare.com/.well-known/search' \
 
 ## 요금·한도와 접근 통제
 
-- **대상**: 모든 고객 — **Free 포함(한도 내)**. 대시보드에는 Beta 배지가 붙어 있다.
-- **과금**: AI Search 요금제를 그대로 따른다(수집·인덱스 저장·쿼리 모두, AI Search 과금은 2026-12-01 시작). 계정 공통 포함량은 월 **수집 500만 토큰 · 저장 10GB-month · semantic 1,000회 · full-text 1,000회**다.
+- **대상**: 모든 고객 — **Free 포함(한도 내)**.
+- **과금**: AI Search 요금제를 그대로 따른다(수집·인덱스 저장·쿼리 모두, 2026-12-01부터 과금). 계정 공통 포함량은 월 **수집 500만 토큰 · 저장 10GB-month · semantic 1,000회 · full-text 1,000회**다.
   - 초과 단가: 수집 $0.75/백만 토큰, 저장 $2.00/GB-month, semantic $0.75/1,000회, full-text $0.10/1,000회.
 - **한도를 넘으면 플랜에 따라 다르다**
   - **Workers Free**: 월 무료 쿼리 한도(semantic 1,000 · full-text 1,000)를 넘으면 자동 결제 없이 `429 monthly_query_quota_exceeded`로 응답이 막힌다. 다음 달에 리셋되거나 유료 플랜으로 올려야 풀린다.
