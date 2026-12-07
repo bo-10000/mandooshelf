@@ -4,12 +4,13 @@ published_at: 2026-08-28
 source: "LINE Engineering"
 url: "https://techblog.lycorp.co.jp/ko/llm-wiki-code-driven-knowledge-ssot"
 tags: [ai-agent, knowledge-management, workflow]
-status: unread
+status: read
+read_at: "2026-12-07"
 ---
 
 ## 한 줄 요약
 
-LINE Plus의 글로벌 이커머스 플랫폼 팀이 **MSA에 흩어진 도메인 지식을 코드 기준의 SSOT(단일 진실 공급원)** 로 모은 기록이다. 구조는 두 층이다. **raw**는 코드에서 뽑은 스펙과 그 판단의 배경(Confluence·Slack·회의 메모)을 변경 이력까지 원본대로 보존하고, **knowledge**는 그 raw를 LLM이 읽어 "지금 유효한 도메인 문서"로 재구성한 것이다. 코드에서 baseline 스펙을 뽑는 **스킬**, raw를 knowledge로 반영하는 **ingest**, 어긋난 곳을 찾는 **lint**를 만들고 **PR 병합을 트리거로 GitHub Actions**에서 돌린다. 사람이 남는 일은 **모호한 지점을 확정하고 스펙 변경 PR을 리뷰하는 것**이다.
+LINE Plus의 글로벌 이커머스 플랫폼 팀이 **MSA(마이크로서비스 아키텍처)에 흩어진 도메인 지식을 코드 기준의 SSOT(단일 진실 공급원)** 로 모은 기록이다. 구조는 두 층이다. **raw**는 코드에서 뽑은 스펙과 그 판단의 배경(Confluence·Slack·회의 메모)을 변경 이력까지 원본대로 보존하고, **knowledge**는 그 raw를 LLM이 읽어 "지금 유효한 도메인 문서"로 재구성한 것이다. 코드에서 baseline 스펙을 뽑는 **스킬**, raw를 knowledge로 반영하는 **ingest**, 어긋난 곳을 찾는 **lint**를 만들고 **PR 병합을 트리거로 GitHub Actions**에서 돌린다. 사람이 남는 일은 **모호한 지점을 확정하고 스펙 변경 PR을 리뷰하는 것**이다.
 
 > 글: LINE Plus 윤석범(Global E-Commerce Platform), 2026-08-28.
 
