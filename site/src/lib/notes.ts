@@ -333,6 +333,70 @@ export function sourceCounts(notes: Note[]): { source: string; count: number }[]
     .sort((a, b) => b.count - a.count || a.source.localeCompare(b.source, 'en'));
 }
 
+/* -------------------------------- 태그 그래프 -------------------------------- */
+
+export interface TagGraphNode {
+  tag: string;
+  /** 이 태그가 달린 글 수 */
+  count: number;
+}
+
+export interface TagGraphEdge {
+  a: string;
+  b: string;
+  /** 두 태그가 함께 달린 글 수 (공출현) */
+  weight: number;
+}
+
+export interface TagGraph {
+  nodes: TagGraphNode[];
+  edges: TagGraphEdge[];
+  maxCount: number;
+  maxWeight: number;
+}
+
+/**
+ * 홈 하단 태그 관계 그래프용 데이터.
+ * 노드는 글에 쓰인 고유 태그(글 수 = 크기), 엣지는 같은 글에 함께 달린 태그 쌍(공출현 글 수 = 굵기)이다.
+ * 글을 추가·수정하면 빌드할 때마다 자동으로 다시 계산된다.
+ */
+export function tagGraph(notes: Note[]): TagGraph {
+  const byTag = new Map<string, number>();
+  const pairs = new Map<string, number>();
+
+  for (const note of notes) {
+    // 한 글 안에서 같은 태그가 두 번 적혀도 한 번만 센다.
+    const tags = [...new Set(note.tags)];
+    for (const tag of tags) byTag.set(tag, (byTag.get(tag) ?? 0) + 1);
+
+    const sorted = [...tags].sort((a, b) => a.localeCompare(b, 'en'));
+    for (let i = 0; i < sorted.length; i += 1) {
+      for (let j = i + 1; j < sorted.length; j += 1) {
+        const key = `${sorted[i]}\u0000${sorted[j]}`;
+        pairs.set(key, (pairs.get(key) ?? 0) + 1);
+      }
+    }
+  }
+
+  const nodes = [...byTag.entries()]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'en'));
+
+  const edges = [...pairs.entries()]
+    .map(([key, weight]) => {
+      const [a, b] = key.split('\u0000') as [string, string];
+      return { a, b, weight };
+    })
+    .sort((x, y) => y.weight - x.weight || x.a.localeCompare(y.a, 'en'));
+
+  return {
+    nodes,
+    edges,
+    maxCount: nodes.reduce((max, node) => Math.max(max, node.count), 1),
+    maxWeight: edges.reduce((max, edge) => Math.max(max, edge.weight), 1),
+  };
+}
+
 export function sortByRead(notes: Note[], limit?: number): Note[] {
   const read = notes.filter((note) => note.isRead).sort(sortByReadDesc);
   return typeof limit === 'number' ? read.slice(0, limit) : read;

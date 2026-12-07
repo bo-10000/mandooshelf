@@ -691,6 +691,139 @@ p {
   }
 }
 
+/* ------------------------------ 태그 그래프 ------------------------------ */
+
+.tag-graph {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--space-4);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* 그래프 안에서 세로 스크롤은 그대로 두고, 탭이 확대·이동으로 새지 않게 한다. */
+.tag-graph__canvas {
+  width: 100%;
+  touch-action: pan-y;
+}
+
+.tag-graph__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.tag-graph__edge {
+  stroke: var(--muted);
+  stroke-opacity: var(--w, 0.25);
+  stroke-linecap: round;
+  transition: stroke-opacity 0.18s ease, stroke 0.18s ease;
+}
+
+.tag-graph__edge.is-active {
+  stroke: var(--accent);
+  stroke-opacity: 0.5;
+}
+
+.tag-graph__edge.is-dim {
+  stroke-opacity: 0.04;
+}
+
+.tag-graph__node {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.18s ease;
+}
+
+.tag-graph__node:focus {
+  outline: none;
+}
+
+.tag-graph__node:focus-visible .tag-graph__dot {
+  stroke: var(--accent);
+  stroke-width: 2px;
+}
+
+.tag-graph__halo {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.tag-graph__dot {
+  fill: var(--accent);
+  transition: fill 0.18s ease;
+}
+
+.tag-graph__label {
+  font-family: var(--font-mono);
+  fill: var(--fg-1);
+  letter-spacing: -0.01em;
+  /* 엣지가 글자를 가로지르지 않게 배경색으로 테두리를 두른다. */
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  transition: fill 0.18s ease;
+}
+
+.tag-graph__node.is-neighbor .tag-graph__label {
+  fill: var(--fg);
+}
+
+.tag-graph__node.is-selected .tag-graph__label {
+  fill: var(--accent);
+  font-weight: 700;
+}
+
+.tag-graph__node.is-selected .tag-graph__dot {
+  stroke: var(--surface);
+  stroke-width: 1.5px;
+}
+
+.tag-graph__node.is-dim {
+  opacity: 0.2;
+}
+
+.tag-graph__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.tag-graph__bar[hidden] {
+  display: none;
+}
+
+.tag-graph__tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.tag-graph__count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-graph__link {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tag-graph__link:hover {
+  color: var(--accent);
+}
+
 /* ------------------------------- 노트 카드 ------------------------------- */
 
 .note-list {

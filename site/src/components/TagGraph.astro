@@ -1,0 +1,781 @@
+---
+import { href, type TagGraph } from '../lib/notes';
+
+interface Props {
+  graph: TagGraph;
+}
+
+const { graph } = Astro.props;
+
+/** 클라이언트 배치 스크립트가 쓰는 최소 데이터 — 노드(태그·글 수)와 엣지(공출현 횟수)뿐. */
+const payload = JSON.stringify({
+  nodes: graph.nodes,
+  edges: graph.edges,
+  maxWeight: graph.maxWeight,
+});
+---
+
+<section class="section" aria-labelledby="tag-graph-title">
+  <div class="section__head">
+    <h2 class="section__title" id="tag-graph-title">태그 관계</h2>
+  </div>
+
+  <div class="tag-graph" data-tag-graph data-search-base={href('search/')}>
+    <div class="tag-graph__canvas" data-tag-graph-canvas></div>
+
+    <p class="tag-graph__bar" data-tag-graph-bar hidden>
+      <span class="tag-graph__tag" data-tag-graph-tag></span>
+      <span class="tag-graph__count" data-tag-graph-count></span>
+      <a class="tag-graph__link" data-tag-graph-link href={href('search/')}>글 보기 →</a>
+    </p>
+
+    <script type="application/json" data-tag-graph-data set:html={payload} />
+  </div>
+</section>
+
+<script>
+  interface NodeInput {
+    tag: string;
+    count: number;
+  }
+
+  interface EdgeInput {
+    a: string;
+    b: string;
+    weight: number;
+  }
+
+  interface Payload {
+    nodes: NodeInput[];
+    edges: EdgeInput[];
+    maxWeight: number;
+  }
+
+  type Side = 'b' | 't' | 'r' | 'l';
+
+  interface Box {
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+  }
+
+  interface PlacedNode extends NodeInput {
+    x: number;
+    y: number;
+    r: number;
+    /** 측정한 라벨 폭·높이 */
+    w: number;
+    h: number;
+    /** 라벨을 노드의 어느 쪽에 둘지 */
+    side: Side;
+    /** 노드에서 더 띄우는 거리 — 빽빽한 곳에서 라벨을 바깥 줄로 밀어낸다 */
+    extra: number;
+    el: SVGGElement;
+    dot: SVGCircleElement;
+    label: SVGTextElement;
+  }
+
+  interface PlacedEdge extends EdgeInput {
+    aNode: PlacedNode;
+    bNode: PlacedNode;
+    el: SVGLineElement;
+  }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const LABEL_PAD = 4; // 노드와 라벨 사이 기본 간격
+  const SIDES: Side[] = ['b', 't', 'r', 'l'];
+  const OFFSETS = [0, 9, 18, 27];
+
+  const root = document.querySelector<HTMLElement>('[data-tag-graph]');
+
+  if (root) {
+    const canvas = root.querySelector<HTMLElement>('[data-tag-graph-canvas]');
+    const dataEl = root.querySelector<HTMLScriptElement>('[data-tag-graph-data]');
+    const bar = root.querySelector<HTMLElement>('[data-tag-graph-bar]');
+    const tagEl = root.querySelector<HTMLElement>('[data-tag-graph-tag]');
+    const countEl = root.querySelector<HTMLElement>('[data-tag-graph-count]');
+    const linkEl = root.querySelector<HTMLAnchorElement>('[data-tag-graph-link]');
+    const searchBase = root.dataset.searchBase ?? '';
+
+    const payload: Payload = JSON.parse(
+      dataEl?.textContent || '{"nodes":[],"edges":[],"maxWeight":1}',
+    );
+    const maxWeight = Math.max(1, payload.maxWeight);
+
+    let width = 0;
+    let height = 0;
+    let svg: SVGSVGElement | null = null;
+    let nodes: PlacedNode[] = [];
+    let edges: PlacedEdge[] = [];
+    let selected: string | null = null;
+    let resizeTimer = 0;
+
+    const make = <K extends keyof SVGElementTagNameMap>(
+      name: K,
+      attrs: Record<string, string | number> = {},
+    ): SVGElementTagNameMap[K] => {
+      const node = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+      return node;
+    };
+
+    /* ------------------------------- 라벨 상자 ------------------------------- */
+
+    const rectOf = (node: PlacedNode): Box => {
+      const { x, y, w, h, side } = node;
+      const r = node.r + node.extra;
+      if (side === 'b') return { x0: x - w / 2, y0: y + r + LABEL_PAD, x1: x + w / 2, y1: y + r + LABEL_PAD + h };
+      if (side === 't') return { x0: x - w / 2, y0: y - r - LABEL_PAD - h, x1: x + w / 2, y1: y - r - LABEL_PAD };
+      if (side === 'r') return { x0: x + r + LABEL_PAD, y0: y - h / 2, x1: x + r + LABEL_PAD + w, y1: y + h / 2 };
+      return { x0: x - r - LABEL_PAD - w, y0: y - h / 2, x1: x - r - LABEL_PAD, y1: y + h / 2 };
+    };
+
+    const circleBox = (node: PlacedNode): Box => ({
+      x0: node.x - node.r,
+      y0: node.y - node.r,
+      x1: node.x + node.r,
+      y1: node.y + node.r,
+    });
+
+    const union = (a: Box, b: Box): Box => ({
+      x0: Math.min(a.x0, b.x0),
+      y0: Math.min(a.y0, b.y0),
+      x1: Math.max(a.x1, b.x1),
+      y1: Math.max(a.y1, b.y1),
+    });
+
+    /** 원과 사각형이 겹친 정도 — 안 겹치면 0, 겹치면 파고든 깊이(px) */
+    const circleRectGap = (node: PlacedNode, rect: Box) => {
+      const nx = Math.min(Math.max(node.x, rect.x0), rect.x1);
+      const ny = Math.min(Math.max(node.y, rect.y0), rect.y1);
+      const d = Math.hypot(node.x - nx, node.y - ny);
+      return Math.max(0, node.r + 2 - d);
+    };
+
+    /* --------------------------------- 배치 --------------------------------- */
+
+    /**
+     * 1) 황금각 나선(난수 없음)으로 시작 좌표를 잡고
+     * 2) 힘 기반 배치로 태그 사이 관계를 반영한 뒤
+     * 3) 라벨을 노드 둘레의 빈자리에 하나씩 놓고, 자리가 모자라면 노드를 조금씩 밀어낸다.
+     * 같은 데이터면 언제 열어도 같은 그림이 나온다.
+     */
+    const place = (list: PlacedNode[], edgeList: PlacedEdge[], w: number, h: number) => {
+      const n = list.length;
+      if (n === 0) return;
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const spread = Math.min(w, h) * 0.35;
+      const ideal = Math.sqrt((w * h) / n) * 0.85;
+      const index = new Map(list.map((node, i) => [node.tag, i]));
+
+      /* ------------------------ 1) 초기 좌표와 힘 배치 ------------------------ */
+
+      // 황금각 나선으로 시작해 관계를 반영해 퍼뜨린다. attempt 는 다시 시도할 때의 미세한 흔들림.
+      const seedAndSimulate = (attempt: number) => {
+        list.forEach((node, i) => {
+          const angle = i * 2.399963 + attempt * 0.83;
+          const radius = spread * Math.sqrt((i + 0.5) / n) * (1 + attempt * 0.1);
+          node.x = cx + Math.cos(angle) * radius;
+          node.y = cy + Math.sin(angle) * radius;
+          node.side = 'b';
+          node.extra = 0;
+        });
+
+        const steps = 360;
+
+        for (let step = 0; step < steps; step += 1) {
+          const temp = Math.min(w, h) * 0.08 * (1 - step / steps) + 0.4;
+          const dispX = new Float64Array(n);
+          const dispY = new Float64Array(n);
+
+          for (let i = 0; i < n; i += 1) {
+            for (let j = i + 1; j < n; j += 1) {
+              const a = list[i]!;
+              const b = list[j]!;
+              let vx = a.x - b.x;
+              let vy = a.y - b.y;
+              let d2 = vx * vx + vy * vy;
+              if (d2 < 0.0001) {
+                vx = (i - j) * 0.07 + 0.07;
+                vy = 0.07;
+                d2 = vx * vx + vy * vy;
+              }
+              const d = Math.sqrt(d2);
+              // 가까이 붙은 노드는 더 세게 밀어 빽빽한 덩어리를 풀어 준다.
+              const near = Math.max(0, 3 * (a.r + b.r) - d) / (3 * (a.r + b.r) || 1);
+              const force = ((ideal * ideal) / d) * (1.5 + 0.7 * ((a.r + b.r) / 16) + near * 3);
+              const ux = vx / d;
+              const uy = vy / d;
+              dispX[i]! += ux * force;
+              dispY[i]! += uy * force;
+              dispX[j]! -= ux * force;
+              dispY[j]! -= uy * force;
+            }
+          }
+
+          for (const edge of edgeList) {
+            const ai = index.get(edge.a)!;
+            const bi = index.get(edge.b)!;
+            const a = list[ai]!;
+            const b = list[bi]!;
+            const vx = a.x - b.x;
+            const vy = a.y - b.y;
+            const d = Math.hypot(vx, vy) || 0.01;
+            const pull = 0.3 + 0.7 * Math.sqrt(edge.weight / maxWeight);
+            const force = ((d * d) / ideal) * pull * 0.45;
+            const ux = vx / d;
+            const uy = vy / d;
+            dispX[ai]! -= ux * force;
+            dispY[ai]! -= uy * force;
+            dispX[bi]! += ux * force;
+            dispY[bi]! += uy * force;
+          }
+
+          for (let i = 0; i < n; i += 1) {
+            const node = list[i]!;
+            dispX[i]! += (cx - node.x) * ideal * 0.002;
+            dispY[i]! += (cy - node.y) * ideal * 0.002;
+
+            const dx = dispX[i]!;
+            const dy = dispY[i]!;
+            const len = Math.hypot(dx, dy);
+            if (len < 0.0001) continue;
+            const scale = Math.min(len, temp) / len;
+            node.x += dx * scale;
+            node.y += dy * scale;
+          }
+        }
+      };
+
+      /* ------------------------------ 겹침 정리 ------------------------------ */
+
+      // 노드 원끼리, 원과 라벨 상자끼리 밀어낸다.
+      const push = (a: PlacedNode, b: PlacedNode) => {
+        let px = 0;
+        let py = 0;
+
+        const vx = a.x - b.x;
+        const vy = a.y - b.y;
+        let d = Math.hypot(vx, vy);
+        const need = a.r + b.r + 4;
+        if (d < need) {
+          if (d < 0.001) {
+            px += (a.tag > b.tag ? 1 : -1) * 1.5;
+          } else {
+            const f = ((need - d) / d) * 0.5;
+            px += vx * f;
+            py += vy * f;
+          }
+        }
+
+        const shift = (circle: PlacedNode, other: PlacedNode) => {
+          const rect = rectOf(other);
+          const nx = Math.min(Math.max(circle.x, rect.x0), rect.x1);
+          const ny = Math.min(Math.max(circle.y, rect.y0), rect.y1);
+          const dx = circle.x - nx;
+          const dy = circle.y - ny;
+          const dist = Math.hypot(dx, dy);
+          const gap = circle.r + 3;
+          if (dist < 0.001) {
+            const toLeft = circle.x - rect.x0;
+            const toRight = rect.x1 - circle.x;
+            const toTop = circle.y - rect.y0;
+            const toBottom = rect.y1 - circle.y;
+            const min = Math.min(toLeft, toRight, toTop, toBottom);
+            if (min === toLeft) return { x: -(toLeft + gap), y: 0 };
+            if (min === toRight) return { x: toRight + gap, y: 0 };
+            if (min === toTop) return { x: 0, y: -(toTop + gap) };
+            return { x: 0, y: toBottom + gap };
+          }
+          if (dist >= gap) return null;
+          const f = (gap - dist) / dist;
+          return { x: dx * f * 0.5, y: dy * f * 0.5 };
+        };
+
+        const s1 = shift(a, b);
+        if (s1) {
+          px += s1.x;
+          py += s1.y;
+        }
+        const s2 = shift(b, a);
+        if (s2) {
+          px -= s2.x;
+          py -= s2.y;
+        }
+
+        const len = Math.hypot(px, py);
+        if (len < 0.0001) return;
+        const scale = Math.min(len, 6) / len;
+        a.x += px * scale;
+        a.y += py * scale;
+        b.x -= px * scale;
+        b.y -= py * scale;
+      };
+
+      const clampNode = (node: PlacedNode) => {
+        const box = union(rectOf(node), circleBox(node));
+        const pad = 2;
+        if (box.x0 < pad) node.x += pad - box.x0;
+        if (box.y0 < pad) node.y += pad - box.y0;
+        if (box.x1 > w - pad) node.x -= box.x1 - (w - pad);
+        if (box.y1 > h - pad) node.y -= box.y1 - (h - pad);
+      };
+
+      /**
+       * 큰 태그부터 순서대로, 노드 둘레 네 방향 × 네 거리 중 가장 덜 겹치는 자리에 라벨을 놓는다.
+       * 이미 놓은 라벨과 다른 노드의 점을 피하고, 될 수 있으면 노드에 가까운 자리를 고른다.
+       */
+      const placeLabels = () => {
+        const placed: Box[] = [];
+        const order = [...list].sort(
+          (a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'en'),
+        );
+
+        for (const node of order) {
+          let bestSide: Side = 'b';
+          let bestExtra = 0;
+          let bestScore = Number.POSITIVE_INFINITY;
+
+          for (const side of SIDES) {
+            for (const extra of OFFSETS) {
+              node.side = side;
+              node.extra = extra;
+              const rect = rectOf(node);
+
+              // 거리를 띄울수록 조금 불리하게 (가까운 자리 우선)
+              let score = extra * 3;
+
+              // 화면 밖으로 나가면 크게 감점
+              const out =
+                Math.max(0, 2 - rect.x0) +
+                Math.max(0, rect.x1 - (w - 2)) +
+                Math.max(0, 2 - rect.y0) +
+                Math.max(0, rect.y1 - (h - 2));
+              score += out * out * 40 + out * 60;
+
+              // 다른 노드의 점과 겹치면 감점
+              for (const other of list) {
+                if (other === node) continue;
+                const over = circleRectGap(other, rect);
+                if (over > 0) score += over * over * 8 + over * 40;
+              }
+
+              // 이미 놓은 라벨과 겹치면 감점
+              for (const box of placed) {
+                const ox = Math.min(rect.x1, box.x1) - Math.max(rect.x0, box.x0) + 1.5;
+                const oy = Math.min(rect.y1, box.y1) - Math.max(rect.y0, box.y0) + 1.5;
+                if (ox > 0 && oy > 0) score += ox * oy * 16 + (ox + oy) * 40;
+              }
+
+              if (score < bestScore) {
+                bestScore = score;
+                bestSide = side;
+                bestExtra = extra;
+              }
+            }
+          }
+
+          node.side = bestSide;
+          node.extra = bestExtra;
+          placed.push(rectOf(node));
+        }
+      };
+
+      const relax = (iterations: number) => {
+        for (let it = 0; it < iterations; it += 1) {
+          for (let i = 0; i < n; i += 1) {
+            for (let j = i + 1; j < n; j += 1) push(list[i]!, list[j]!);
+          }
+          for (const node of list) clampNode(node);
+        }
+      };
+
+      /**
+       * 지금 놓인 라벨·노드가 실제로 얼마나 겹치고 화면을 벗어나는지 (px·면적 합).
+       * 0에 가까울수록 좋고, 배치 후보를 고를 때 이 값을 먼저 본다.
+       */
+      const hardScore = () => {
+        let score = 0;
+
+        for (let i = 0; i < n; i += 1) {
+          const node = list[i]!;
+          const rect = rectOf(node);
+          // 화면 밖으로 나간 정도
+          score +=
+            Math.max(0, 2 - rect.x0) +
+            Math.max(0, rect.x1 - (w - 2)) +
+            Math.max(0, 2 - rect.y0) +
+            Math.max(0, rect.y1 - (h - 2));
+
+          // 다른 노드의 점과 겹친 정도
+          for (let j = 0; j < n; j += 1) {
+            if (i === j) continue;
+            score += circleRectGap(list[j]!, rect);
+          }
+
+          // 라벨끼리 겹친 정도
+          for (let j = i + 1; j < n; j += 1) {
+            const other = rectOf(list[j]!);
+            const ox = Math.min(rect.x1, other.x1) - Math.max(rect.x0, other.x0) + 1.5;
+            const oy = Math.min(rect.y1, other.y1) - Math.max(rect.y0, other.y0) + 1.5;
+            if (ox > 0 && oy > 0) score += Math.min(ox, oy);
+          }
+        }
+
+        // 점끼리 겹친 정도
+        for (let i = 0; i < n; i += 1) {
+          for (let j = i + 1; j < n; j += 1) {
+            const a = list[i]!;
+            const b = list[j]!;
+            const need = a.r + b.r + 4;
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d < need) score += need - d;
+          }
+        }
+
+        return score;
+      };
+
+      /** 그래프가 카드 가장자리에 붙지 않도록 전체를 카드 안에 맞춰 가운데로 모은다. */
+      const fitToBox = (margin: number) => {
+        let x0 = Number.POSITIVE_INFINITY;
+        let y0 = Number.POSITIVE_INFINITY;
+        let x1 = Number.NEGATIVE_INFINITY;
+        let y1 = Number.NEGATIVE_INFINITY;
+        for (const node of list) {
+          x0 = Math.min(x0, node.x - node.r);
+          y0 = Math.min(y0, node.y - node.r);
+          x1 = Math.max(x1, node.x + node.r);
+          y1 = Math.max(y1, node.y + node.r);
+        }
+        const bw = x1 - x0;
+        const bh = y1 - y0;
+        if (bw <= 0 || bh <= 0) return;
+        const scale = Math.min((w - margin * 2) / bw, (h - margin * 2) / bh);
+        const s = Math.min(Math.max(scale, 0.7), 1.35);
+        const mx = (x0 + x1) / 2;
+        const my = (y0 + y1) / 2;
+        for (const node of list) {
+          node.x = cx + (node.x - mx) * s;
+          node.y = cy + (node.y - my) * s;
+        }
+      };
+
+      /** 겹치지 않는 배치가 여럿일 때, 가장자리에 덜 붙은 쪽을 고르기 위한 값. */
+      const softScore = () => {
+        let score = 0;
+        const margin = 8;
+        for (const node of list) {
+          const rect = rectOf(node);
+          score +=
+            Math.max(0, margin - rect.x0) +
+            Math.max(0, rect.x1 - (w - margin)) +
+            Math.max(0, margin - rect.y0) +
+            Math.max(0, rect.y1 - (h - margin));
+        }
+        return score;
+      };
+
+      /* ------------------------ 3) 여러 번 시도해 고르기 ------------------------ */
+
+      let bestHard = Number.POSITIVE_INFINITY;
+      let bestSoft = Number.POSITIVE_INFINITY;
+      let bestState = list.map((node) => ({ x: node.x, y: node.y, side: node.side, extra: node.extra }));
+
+      const consider = () => {
+        const hard = hardScore();
+        const soft = softScore();
+        const better = hard < bestHard - 0.4 || (hard <= bestHard + 0.4 && soft < bestSoft);
+        if (better) {
+          bestHard = Math.min(bestHard, hard);
+          bestSoft = soft;
+          bestState = list.map((node) => ({ x: node.x, y: node.y, side: node.side, extra: node.extra }));
+        }
+        return hard;
+      };
+
+      for (let attempt = 0; attempt < 3 && bestHard > 0.2; attempt += 1) {
+        seedAndSimulate(attempt);
+        fitToBox(14);
+        for (const node of list) clampNode(node);
+        relax(24);
+
+        for (let round = 0; round < 70; round += 1) {
+          placeLabels();
+          const hard = consider();
+          if (bestHard < 0.2) break;
+          relax(hard < 4 ? 4 : 9);
+        }
+      }
+
+      list.forEach((node, i) => {
+        const state = bestState[i]!;
+        node.x = state.x;
+        node.y = state.y;
+        node.side = state.side;
+        node.extra = state.extra;
+      });
+      // 고른 배치에서 화면 밖으로 나간 것이 없게만 마무리한다.
+      for (const node of list) clampNode(node);
+    };
+
+    /* --------------------------------- 렌더 --------------------------------- */
+
+    // 라벨은 노드 그룹 안에 있으므로 노드 중심 기준 상대 좌표로 놓는다.
+    const applyText = (node: PlacedNode) => {
+      const { r, h, side, label } = node;
+      const rr = r + node.extra;
+      if (side === 'b') {
+        label.setAttribute('x', '0');
+        label.setAttribute('y', String(rr + LABEL_PAD + h / 2));
+        label.setAttribute('text-anchor', 'middle');
+      } else if (side === 't') {
+        label.setAttribute('x', '0');
+        label.setAttribute('y', String(-rr - LABEL_PAD - h / 2));
+        label.setAttribute('text-anchor', 'middle');
+      } else if (side === 'r') {
+        label.setAttribute('x', String(rr + LABEL_PAD));
+        label.setAttribute('y', '0');
+        label.setAttribute('text-anchor', 'start');
+      } else {
+        label.setAttribute('x', String(-rr - LABEL_PAD));
+        label.setAttribute('y', '0');
+        label.setAttribute('text-anchor', 'end');
+      }
+    };
+
+    const applyEdge = (edge: PlacedEdge) => {
+      const { aNode: a, bNode: b } = edge;
+      const angle = Math.atan2(b.y - a.y, b.x - a.x);
+      const ax = a.x + Math.cos(angle) * (a.r + 1);
+      const ay = a.y + Math.sin(angle) * (a.r + 1);
+      const bx = b.x - Math.cos(angle) * (b.r + 1);
+      const by = b.y - Math.sin(angle) * (b.r + 1);
+      edge.el.setAttribute('x1', ax.toFixed(1));
+      edge.el.setAttribute('y1', ay.toFixed(1));
+      edge.el.setAttribute('x2', bx.toFixed(1));
+      edge.el.setAttribute('y2', by.toFixed(1));
+    };
+
+    const applySelection = () => {
+      if (!svg) return;
+      svg.classList.toggle('has-selection', selected !== null);
+
+      const neighbors = new Set<string>();
+      if (selected) {
+        for (const edge of edges) {
+          if (edge.a === selected) neighbors.add(edge.b);
+          if (edge.b === selected) neighbors.add(edge.a);
+        }
+      }
+
+      for (const node of nodes) {
+        const isSelf = node.tag === selected;
+        const isNeighbor = neighbors.has(node.tag);
+        node.el.classList.toggle('is-selected', isSelf);
+        node.el.classList.toggle('is-neighbor', isNeighbor);
+        node.el.classList.toggle('is-dim', selected !== null && !isSelf && !isNeighbor);
+        node.el.setAttribute('aria-pressed', isSelf ? 'true' : 'false');
+      }
+
+      for (const edge of edges) {
+        const active = selected !== null && (edge.a === selected || edge.b === selected);
+        edge.el.classList.toggle('is-active', active);
+        edge.el.classList.toggle('is-dim', selected !== null && !active);
+      }
+
+      if (bar && tagEl && countEl && linkEl) {
+        const current = nodes.find((entry) => entry.tag === selected);
+        if (!current) {
+          bar.hidden = true;
+          return;
+        }
+        tagEl.textContent = current.tag;
+        countEl.textContent = `${current.count}편`;
+        linkEl.href = `${searchBase}?tags=${encodeURIComponent(current.tag)}`;
+        bar.hidden = false;
+      }
+    };
+
+    const select = (tag: string | null) => {
+      selected = tag;
+      applySelection();
+    };
+
+    const build = () => {
+      if (!canvas || !payload.nodes.length) return;
+      const available = Math.round(canvas.clientWidth);
+      if (!available) return;
+
+      width = available;
+      const narrow = width < 520;
+      height = narrow ? 430 : 520;
+
+      canvas.replaceChildren();
+
+      const maxCount = payload.nodes.reduce((max, node) => Math.max(max, node.count), 1);
+      const fontSize = narrow ? 9.5 : 10.5;
+
+      svg = make('svg', {
+        class: 'tag-graph__svg',
+        width,
+        height,
+        viewBox: `0 0 ${width} ${height}`,
+        role: 'group',
+        'aria-label': `태그 ${payload.nodes.length}개가 함께 쓰인 관계`,
+      });
+
+      // 라벨 폭을 재려면 SVG가 문서 안에 있어야 하므로 먼저 붙이고, 배치는 그 뒤에 한다.
+      canvas.append(svg);
+
+      const edgeLayer = make('g', { class: 'tag-graph__edges' });
+      const nodeLayer = make('g', { class: 'tag-graph__nodes' });
+      svg.append(edgeLayer, nodeLayer);
+
+      // 글 수가 적은 노드부터 그려 큰 노드가 위에 온다.
+      const ordered = [...payload.nodes].sort(
+        (a, b) => a.count - b.count || a.tag.localeCompare(b.tag, 'en'),
+      );
+
+      const placed = new Map<string, PlacedNode>();
+      nodes = ordered.map((input) => {
+        const r = 4 + 8 * Math.pow(input.count / maxCount, 0.6);
+        const group = make('g', {
+          class: 'tag-graph__node',
+          tabindex: 0,
+          role: 'button',
+          'data-tag': input.tag,
+          'aria-pressed': 'false',
+          'aria-label': `${input.tag}, ${input.count}편`,
+        });
+        const halo = make('circle', {
+          class: 'tag-graph__halo',
+          r: Math.max(r + 8, 14),
+          cx: 0,
+          cy: 0,
+        });
+        const dot = make('circle', {
+          class: 'tag-graph__dot',
+          r,
+          cx: 0,
+          cy: 0,
+          'fill-opacity': (0.45 + 0.5 * Math.pow(input.count / maxCount, 0.5)).toFixed(2),
+        });
+        const label = make('text', {
+          class: 'tag-graph__label',
+          'dominant-baseline': 'middle',
+          'font-size': fontSize,
+        });
+        label.textContent = input.tag;
+        group.append(halo, dot, label);
+        nodeLayer.append(group);
+
+        const node: PlacedNode = {
+          tag: input.tag,
+          count: input.count,
+          x: 0,
+          y: 0,
+          r,
+          w: 40,
+          h: fontSize * 1.32,
+          side: 'b',
+          extra: 0,
+          el: group,
+          dot,
+          label,
+        };
+        placed.set(input.tag, node);
+        return node;
+      });
+
+      // 폰트가 적용된 뒤의 실제 라벨 폭을 잰다.
+      for (const node of nodes) {
+        node.w = node.label.getComputedTextLength() + 1;
+        const box = node.label.getBBox();
+        node.h = Math.max(node.h, box.height + 1);
+      }
+
+      edges = payload.edges
+        .map((edge) => {
+          const aNode = placed.get(edge.a);
+          const bNode = placed.get(edge.b);
+          if (!aNode || !bNode) return null;
+          const ratio = Math.sqrt(edge.weight / maxWeight);
+          const line = make('line', {
+            class: 'tag-graph__edge',
+            style: `--w:${(0.16 + 0.5 * ratio).toFixed(3)}`,
+            'stroke-width': (0.8 + 1.7 * ratio).toFixed(2),
+          });
+          edgeLayer.append(line);
+          return { ...edge, aNode, bNode, el: line } as PlacedEdge;
+        })
+        .filter((edge): edge is PlacedEdge => edge !== null);
+
+      place(nodes, edges, width, height);
+
+      for (const node of nodes) {
+        node.el.setAttribute('transform', `translate(${node.x.toFixed(1)} ${node.y.toFixed(1)})`);
+        applyText(node);
+      }
+      for (const edge of edges) applyEdge(edge);
+
+      applySelection();
+    };
+
+    /* ------------------------------- 인터랙션 ------------------------------- */
+
+    const toggle = (tag: string) => {
+      select(selected === tag ? null : tag);
+    };
+
+    // 노드가 아닌 곳(그래프 배경·페이지 어디든)을 누르면 선택을 푼다.
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      const group = target?.closest<SVGGElement>('.tag-graph__node');
+      if (group && root.contains(group)) {
+        const tag = group.dataset.tag;
+        if (tag) toggle(tag);
+        return;
+      }
+      // 그래프 아래 선택 바의 링크는 그대로 따라가게 둔다.
+      if (target?.closest('[data-tag-graph-bar]')) return;
+      if (selected !== null) select(null);
+    });
+
+    root.addEventListener('keydown', (event) => {
+      const target = event.target as Element | null;
+      const group = target?.closest<SVGGElement>('.tag-graph__node');
+      if (!group) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        const tag = group.dataset.tag;
+        if (tag) toggle(tag);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && selected !== null) select(null);
+    });
+
+    // 폭이 바뀌면 다시 배치한다.
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(() => {
+        const next = Math.round(canvas.clientWidth);
+        if (!next || Math.abs(next - width) < 2) return;
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(build, 160);
+      });
+      observer.observe(canvas);
+    }
+
+    build();
+
+    // 웹폰트가 늦게 붙으면 라벨 폭이 달라지므로 한 번 더 잰다.
+    document.fonts?.ready.then(() => {
+      if (Math.round(canvas.clientWidth) === width) build();
+    });
+  }
+</script>

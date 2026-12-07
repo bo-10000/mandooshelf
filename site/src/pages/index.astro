@@ -1,7 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NoteList from '../components/NoteList.astro';
-import { getAllNotes, getCategories, readCalendar, searchHref, sortByRead, totalSummary } from '../lib/notes';
+import TagGraph from '../components/TagGraph.astro';
+import {
+  getAllNotes,
+  getCategories,
+  readCalendar,
+  searchHref,
+  sortByRead,
+  tagGraph,
+  totalSummary,
+} from '../lib/notes';
 
 const notes = await getAllNotes();
 const categories = await getCategories();
@@ -23,6 +32,8 @@ const engagedPreview = engaged.slice(0, 3);
 
 const calendar = readCalendar(notes);
 const calendarDays = calendar.weeks.flatMap((week) => week.days);
+
+const graph = tagGraph(notes);
 ---
 
 <BaseLayout>
@@ -168,6 +179,8 @@ const calendarDays = calendar.weeks.flatMap((week) => week.days);
       </div>
     </div>
   </section>
+
+  <TagGraph graph={graph} />
 </BaseLayout>
 
 <script>
