@@ -51,7 +51,7 @@ const payload = JSON.stringify({
     <p class="tag-graph__bar" data-tag-graph-bar aria-live="polite" hidden>
       <span class="tag-graph__tag" data-tag-graph-tag></span>
       <span class="tag-graph__count" data-tag-graph-count></span>
-      <a class="tag-graph__link" data-tag-graph-link href={href('search/')}>검색에서 보기 →</a>
+      <a class="tag-graph__link" data-tag-graph-link href={href('search/')}>더보기 →</a>
     </p>
     <ul class="tag-graph__notes" data-tag-graph-notes hidden></ul>
 
@@ -156,6 +156,8 @@ const payload = JSON.stringify({
     let edges: PlacedEdge[] = [];
     let selected: string | null = null;
     let resizeTimer = 0;
+    /** 태그별 글 목록에 보여 줄 최대 편수 — 나머지는 요약 바의 '더보기 →'(검색)로 본다. */
+    const NOTE_LIMIT = 5;
 
     /** 확대 배율 k, 이동 x·y — 화면 좌표 = world * k + x */
     const view = { x: 0, y: 0, k: 1 };
@@ -667,6 +669,23 @@ const payload = JSON.stringify({
       return meta;
     };
 
+    const noteItem = (note: NoteInput) => {
+      const item = document.createElement('li');
+      item.className = 'tag-graph__note';
+
+      const link = document.createElement('a');
+      link.className = 'tag-graph__note-link';
+      link.href = note.href;
+
+      const title = document.createElement('span');
+      title.className = 'tag-graph__note-title';
+      title.textContent = note.title;
+
+      link.append(title, noteMeta(note));
+      item.append(link);
+      return item;
+    };
+
     const renderNotes = (tag: string | null) => {
       if (!notesEl) return;
       const list = tag ? payload.notesByTag?.[tag] ?? [] : [];
@@ -677,24 +696,8 @@ const payload = JSON.stringify({
         return;
       }
 
-      notesEl.replaceChildren(
-        ...list.map((note) => {
-          const item = document.createElement('li');
-          item.className = 'tag-graph__note';
-
-          const link = document.createElement('a');
-          link.className = 'tag-graph__note-link';
-          link.href = note.href;
-
-          const title = document.createElement('span');
-          title.className = 'tag-graph__note-title';
-          title.textContent = note.title;
-
-          link.append(title, noteMeta(note));
-          item.append(link);
-          return item;
-        }),
-      );
+      // 최대 5편만 보여 주고, 남은 글은 요약 바의 '더보기 →'로 검색에서 본다.
+      notesEl.replaceChildren(...list.slice(0, NOTE_LIMIT).map(noteItem));
       notesEl.hidden = false;
     };
 
