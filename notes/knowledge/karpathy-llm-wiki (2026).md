@@ -4,7 +4,8 @@ published_at: "2026-04-04"
 source: "Andrej Karpathy"
 url: "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f"
 tags: [knowledge-management, llm, ai-agent, workflow]
-status: unread
+status: read
+read_at: "2026-12-07"
 ---
 
 ## 한 줄 요약
