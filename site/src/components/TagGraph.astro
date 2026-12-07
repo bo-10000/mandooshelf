@@ -7,11 +7,12 @@ interface Props {
 
 const { graph } = Astro.props;
 
-/** 클라이언트 배치 스크립트가 쓰는 최소 데이터 — 노드(태그·글 수)와 엣지(공출현 횟수)뿐. */
+/** 클라이언트가 쓰는 최소 데이터 — 노드(태그·글 수), 엣지(공출현 횟수), 태그별 글 목록. */
 const payload = JSON.stringify({
   nodes: graph.nodes,
   edges: graph.edges,
   maxWeight: graph.maxWeight,
+  notesByTag: graph.notesByTag,
 });
 ---
 
@@ -21,13 +22,38 @@ const payload = JSON.stringify({
   </div>
 
   <div class="tag-graph" data-tag-graph data-search-base={href('search/')}>
+    <div class="tag-graph__tools" role="group" aria-label="그래프 확대·축소">
+      <button class="tag-graph__tool" type="button" data-tag-zoom="in" aria-label="확대" title="확대">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 3.5v9M3.5 8h9" />
+        </svg>
+      </button>
+      <button class="tag-graph__tool" type="button" data-tag-zoom="out" aria-label="축소" title="축소">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3.5 8h9" />
+        </svg>
+      </button>
+      <button
+        class="tag-graph__tool"
+        type="button"
+        data-tag-zoom="reset"
+        aria-label="원래 크기로"
+        title="원래 크기로"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2.8 6.2V2.8h3.4M10 2.8h3.2v3.4M13.2 9.8v3.4H10M6.2 13.2H2.8V9.8" />
+        </svg>
+      </button>
+    </div>
+
     <div class="tag-graph__canvas" data-tag-graph-canvas></div>
 
-    <p class="tag-graph__bar" data-tag-graph-bar hidden>
+    <p class="tag-graph__bar" data-tag-graph-bar aria-live="polite" hidden>
       <span class="tag-graph__tag" data-tag-graph-tag></span>
       <span class="tag-graph__count" data-tag-graph-count></span>
-      <a class="tag-graph__link" data-tag-graph-link href={href('search/')}>글 보기 →</a>
+      <a class="tag-graph__link" data-tag-graph-link href={href('search/')}>검색에서 보기 →</a>
     </p>
+    <ul class="tag-graph__notes" data-tag-graph-notes hidden></ul>
 
     <script type="application/json" data-tag-graph-data set:html={payload} />
   </div>
@@ -45,13 +71,23 @@ const payload = JSON.stringify({
     weight: number;
   }
 
+  interface NoteInput {
+    title: string;
+    href: string;
+    categoryTitle: string;
+    source: string;
+    isRead: boolean;
+  }
+
   interface Payload {
     nodes: NodeInput[];
     edges: EdgeInput[];
     maxWeight: number;
+    notesByTag: Record<string, NoteInput[]>;
   }
 
   type Side = 'b' | 't' | 'r' | 'l';
+  type Point = { x: number; y: number };
 
   interface Box {
     x0: number;
@@ -87,6 +123,11 @@ const payload = JSON.stringify({
   const SIDES: Side[] = ['b', 't', 'r', 'l'];
   const OFFSETS = [0, 9, 18, 27];
 
+  const MIN_ZOOM = 0.6;
+  const MAX_ZOOM = 4;
+  /** 이만큼 움직이면 탭이 아니라 이동(드래그)으로 본다. */
+  const DRAG_THRESHOLD = 6;
+
   const root = document.querySelector<HTMLElement>('[data-tag-graph]');
 
   if (root) {
@@ -96,20 +137,28 @@ const payload = JSON.stringify({
     const tagEl = root.querySelector<HTMLElement>('[data-tag-graph-tag]');
     const countEl = root.querySelector<HTMLElement>('[data-tag-graph-count]');
     const linkEl = root.querySelector<HTMLAnchorElement>('[data-tag-graph-link]');
+    const notesEl = root.querySelector<HTMLUListElement>('[data-tag-graph-notes]');
+    const zoomIn = root.querySelector<HTMLButtonElement>('[data-tag-zoom="in"]');
+    const zoomOut = root.querySelector<HTMLButtonElement>('[data-tag-zoom="out"]');
+    const zoomReset = root.querySelector<HTMLButtonElement>('[data-tag-zoom="reset"]');
     const searchBase = root.dataset.searchBase ?? '';
 
     const payload: Payload = JSON.parse(
-      dataEl?.textContent || '{"nodes":[],"edges":[],"maxWeight":1}',
+      dataEl?.textContent || '{"nodes":[],"edges":[],"maxWeight":1,"notesByTag":{}}',
     );
     const maxWeight = Math.max(1, payload.maxWeight);
 
     let width = 0;
     let height = 0;
     let svg: SVGSVGElement | null = null;
+    let viewport: SVGGElement | null = null;
     let nodes: PlacedNode[] = [];
     let edges: PlacedEdge[] = [];
     let selected: string | null = null;
     let resizeTimer = 0;
+
+    /** 확대 배율 k, 이동 x·y — 화면 좌표 = world * k + x */
+    const view = { x: 0, y: 0, k: 1 };
 
     const make = <K extends keyof SVGElementTagNameMap>(
       name: K,
@@ -586,24 +635,335 @@ const payload = JSON.stringify({
         edge.el.classList.toggle('is-active', active);
         edge.el.classList.toggle('is-dim', selected !== null && !active);
       }
+    };
 
-      if (bar && tagEl && countEl && linkEl) {
-        const current = nodes.find((entry) => entry.tag === selected);
-        if (!current) {
-          bar.hidden = true;
-          return;
+    /* ------------------------- 태그별 글 목록 (그래프 아래) ------------------------- */
+
+    const noteMeta = (note: NoteInput) => {
+      const meta = document.createElement('span');
+      meta.className = 'tag-graph__note-meta';
+
+      const parts = [note.categoryTitle, note.source].filter(Boolean);
+      parts.forEach((text, i) => {
+        if (i > 0) {
+          const dot = document.createElement('span');
+          dot.className = 'dot';
+          dot.setAttribute('aria-hidden', 'true');
+          meta.append(dot);
         }
-        tagEl.textContent = current.tag;
-        countEl.textContent = `${current.count}편`;
-        linkEl.href = `${searchBase}?tags=${encodeURIComponent(current.tag)}`;
-        bar.hidden = false;
+        const span = document.createElement('span');
+        span.textContent = text;
+        meta.append(span);
+      });
+
+      const sep = document.createElement('span');
+      sep.className = 'dot';
+      sep.setAttribute('aria-hidden', 'true');
+      const state = document.createElement('span');
+      state.className = `tag-graph__note-state${note.isRead ? '' : ' is-unread'}`;
+      state.textContent = note.isRead ? '읽음' : '안 읽음';
+      meta.append(sep, state);
+
+      return meta;
+    };
+
+    const renderNotes = (tag: string | null) => {
+      if (!notesEl) return;
+      const list = tag ? payload.notesByTag?.[tag] ?? [] : [];
+
+      if (!tag || list.length === 0) {
+        notesEl.hidden = true;
+        notesEl.replaceChildren();
+        return;
+      }
+
+      notesEl.replaceChildren(
+        ...list.map((note) => {
+          const item = document.createElement('li');
+          item.className = 'tag-graph__note';
+
+          const link = document.createElement('a');
+          link.className = 'tag-graph__note-link';
+          link.href = note.href;
+
+          const title = document.createElement('span');
+          title.className = 'tag-graph__note-title';
+          title.textContent = note.title;
+
+          link.append(title, noteMeta(note));
+          item.append(link);
+          return item;
+        }),
+      );
+      notesEl.hidden = false;
+    };
+
+    /** 선택 바가 화면 밖에 있으면 보이는 자리까지 조금만 스크롤한다. */
+    const revealPanel = () => {
+      if (!bar) return;
+      const rect = bar.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      if (rect.top < 0 || rect.bottom > vh - 16) {
+        bar.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
     };
 
     const select = (tag: string | null) => {
+      const changed = tag !== selected;
       selected = tag;
       applySelection();
+
+      if (bar && tagEl && countEl && linkEl) {
+        const current = nodes.find((entry) => entry.tag === tag);
+        if (!current) {
+          bar.hidden = true;
+        } else {
+          tagEl.textContent = current.tag;
+          countEl.textContent = `${current.count}편`;
+          linkEl.href = `${searchBase}?tags=${encodeURIComponent(current.tag)}`;
+          bar.hidden = false;
+        }
+      }
+
+      renderNotes(tag);
+      if (changed && tag) revealPanel();
     };
+
+    /* ------------------------------- 확대 · 이동 ------------------------------- */
+
+    const clampView = () => {
+      const padX = width * 0.16;
+      const padY = height * 0.16;
+      view.x = Math.min(Math.max(view.x, padX - width * view.k), width - padX);
+      view.y = Math.min(Math.max(view.y, padY - height * view.k), height - padY);
+    };
+
+    const applyView = () => {
+      if (!viewport) return;
+      viewport.setAttribute(
+        'transform',
+        `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(3)})`,
+      );
+      if (zoomIn) zoomIn.disabled = view.k >= MAX_ZOOM - 0.001;
+      if (zoomOut) zoomOut.disabled = view.k <= MIN_ZOOM + 0.001;
+      if (zoomReset) {
+        zoomReset.disabled =
+          Math.abs(view.k - 1) < 0.001 && Math.abs(view.x) < 0.5 && Math.abs(view.y) < 0.5;
+      }
+    };
+
+    /** 화면 좌표(포인터) → SVG 좌표 */
+    const localPoint = (event: { clientX: number; clientY: number }): Point => {
+      const target = svg ?? canvas;
+      const rect = target?.getBoundingClientRect();
+      if (!rect || !rect.width) return { x: 0, y: 0 };
+      const scale = width / rect.width;
+      return { x: (event.clientX - rect.left) * scale, y: (event.clientY - rect.top) * scale };
+    };
+
+    /** (sx, sy) 아래의 점을 고정한 채 배율만 바꾼다. */
+    const zoomAt = (next: number, sx: number, sy: number) => {
+      if (!width) return;
+      const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next));
+      if (Math.abs(k - view.k) < 0.0005) return;
+      const wx = (sx - view.x) / view.k;
+      const wy = (sy - view.y) / view.k;
+      view.k = k;
+      view.x = sx - wx * k;
+      view.y = sy - wy * k;
+      clampView();
+      applyView();
+    };
+
+    const resetView = () => {
+      view.x = 0;
+      view.y = 0;
+      view.k = 1;
+      applyView();
+    };
+
+    zoomIn?.addEventListener('click', () => zoomAt(view.k * 1.4, width / 2, height / 2));
+    zoomOut?.addEventListener('click', () => zoomAt(view.k / 1.4, width / 2, height / 2));
+    zoomReset?.addEventListener('click', resetView);
+
+    // 휠·트랙패드로 확대·축소한다. 그래프 위에서는 페이지가 함께 스크롤되지 않게 한다.
+    canvas?.addEventListener(
+      'wheel',
+      (event) => {
+        if (!svg || !width) return;
+        event.preventDefault();
+        const point = localPoint(event);
+        const delta =
+          event.deltaMode === 1
+            ? event.deltaY * 16
+            : event.deltaMode === 2
+              ? event.deltaY * height
+              : event.deltaY;
+        const factor = Math.exp(-delta * (event.ctrlKey ? 0.006 : 0.0018));
+        zoomAt(view.k * factor, point.x, point.y);
+      },
+      { passive: false },
+    );
+
+    /* ---------------------------------- 제스처 ---------------------------------- */
+
+    const pointers = new Map<number, Point>();
+    let dragBase: Point = { x: 0, y: 0 };
+    let dragStart: Point = { x: 0, y: 0 };
+    let dragging = false;
+    let pinch: { dist: number; mid: Point; k: number; x: number; y: number } | null = null;
+    let tapTarget: Element | null = null;
+    /** 두 손가락 이상으로 만진 판 — 이때는 탭으로 치지 않는다. */
+    let multi = false;
+
+    const beginPinch = () => {
+      const [a, b] = [...pointers.values()] as [Point, Point];
+      if (!a || !b) return;
+      pinch = {
+        dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+        mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+        k: view.k,
+        x: view.x,
+        y: view.y,
+      };
+    };
+
+    canvas?.addEventListener('pointerdown', (event) => {
+      if (!svg || !width) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+      const point = localPoint(event);
+      pointers.set(event.pointerId, point);
+      try {
+        canvas.setPointerCapture(event.pointerId);
+      } catch {
+        /* 캡처를 못 해도 이동은 계속된다. */
+      }
+
+      if (pointers.size === 1) {
+        tapTarget = (event.target as Element | null)?.closest('.tag-graph__node') ?? null;
+        dragging = false;
+        multi = false;
+        pinch = null;
+        dragStart = point;
+        dragBase = { x: view.x, y: view.y };
+      } else {
+        multi = true;
+        dragging = false;
+        if (pointers.size === 2) beginPinch();
+      }
+    });
+
+    canvas?.addEventListener('pointermove', (event) => {
+      if (!pointers.has(event.pointerId)) return;
+      const point = localPoint(event);
+      pointers.set(event.pointerId, point);
+
+      if (pointers.size >= 2 && pinch) {
+        const [a, b] = [...pointers.values()] as [Point, Point];
+        if (!a || !b) return;
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        // 핀치 시작 때의 가운데 점 아래를 붙잡은 채로 늘리고 옮긴다.
+        const wx = (pinch.mid.x - pinch.x) / pinch.k;
+        const wy = (pinch.mid.y - pinch.y) / pinch.k;
+        const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, pinch.k * (dist / pinch.dist)));
+        view.k = k;
+        view.x = mid.x - wx * k;
+        view.y = mid.y - wy * k;
+        clampView();
+        applyView();
+        return;
+      }
+
+      if (pointers.size === 1) {
+        const dx = point.x - dragStart.x;
+        const dy = point.y - dragStart.y;
+        if (!dragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+          dragging = true;
+          canvas?.classList.add('is-dragging');
+        }
+        if (dragging) {
+          view.x = dragBase.x + dx;
+          view.y = dragBase.y + dy;
+          clampView();
+          applyView();
+        }
+      }
+    });
+
+    const endPointer = (event: PointerEvent, allowTap: boolean) => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.delete(event.pointerId);
+      try {
+        canvas?.releasePointerCapture(event.pointerId);
+      } catch {
+        /* 이미 풀렸으면 그만둔다. */
+      }
+
+      if (pointers.size >= 2) {
+        pinch = null;
+        beginPinch();
+        return;
+      }
+
+      if (pointers.size === 1) {
+        // 한 손가락이 남았으면 그 손가락 기준으로 이동을 이어 간다.
+        const [only] = [...pointers.values()] as [Point];
+        pinch = null;
+        dragging = false;
+        canvas?.classList.remove('is-dragging');
+        if (only) {
+          dragStart = only;
+          dragBase = { x: view.x, y: view.y };
+        }
+        return;
+      }
+
+      // 마지막 손가락 — 제자리 탭일 때만 노드 선택/해제를 한다.
+      pinch = null;
+      if (allowTap && !multi && !dragging) {
+        if (tapTarget) {
+          const tag = (tapTarget as SVGGElement).dataset?.tag;
+          if (tag) select(selected === tag ? null : tag);
+        } else {
+          select(null);
+        }
+      }
+      tapTarget = null;
+      dragging = false;
+      multi = false;
+      canvas?.classList.remove('is-dragging');
+    };
+
+    canvas?.addEventListener('pointerup', (event) => endPointer(event, true));
+    canvas?.addEventListener('pointercancel', (event) => endPointer(event, false));
+
+    /* --------------------------------- 키보드 --------------------------------- */
+
+    root.addEventListener('keydown', (event) => {
+      const target = event.target as Element | null;
+      const group = target?.closest<SVGGElement>('.tag-graph__node');
+      if (!group) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        const tag = group.dataset.tag;
+        if (tag) select(selected === tag ? null : tag);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && selected !== null) select(null);
+    });
+
+    // 그래프 바깥(그래프 카드가 아닌 곳)을 누르면 선택을 푼다.
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (target && root.contains(target)) return;
+      if (selected !== null) select(null);
+    });
+
+    /* ---------------------------------- 빌드 ---------------------------------- */
 
     const build = () => {
       if (!canvas || !payload.nodes.length) return;
@@ -631,9 +991,12 @@ const payload = JSON.stringify({
       // 라벨 폭을 재려면 SVG가 문서 안에 있어야 하므로 먼저 붙이고, 배치는 그 뒤에 한다.
       canvas.append(svg);
 
+      // 확대·이동은 이 그룹 하나의 transform 으로만 처리한다.
+      viewport = make('g', { class: 'tag-graph__viewport' });
       const edgeLayer = make('g', { class: 'tag-graph__edges' });
       const nodeLayer = make('g', { class: 'tag-graph__nodes' });
-      svg.append(edgeLayer, nodeLayer);
+      viewport.append(edgeLayer, nodeLayer);
+      svg.append(viewport);
 
       // 글 수가 적은 노드부터 그려 큰 노드가 위에 온다.
       const ordered = [...payload.nodes].sort(
@@ -722,51 +1085,21 @@ const payload = JSON.stringify({
       }
       for (const edge of edges) applyEdge(edge);
 
+      applyView();
       applySelection();
     };
 
-    /* ------------------------------- 인터랙션 ------------------------------- */
-
-    const toggle = (tag: string) => {
-      select(selected === tag ? null : tag);
-    };
-
-    // 노드가 아닌 곳(그래프 배경·페이지 어디든)을 누르면 선택을 푼다.
-    document.addEventListener('click', (event) => {
-      const target = event.target as Element | null;
-      const group = target?.closest<SVGGElement>('.tag-graph__node');
-      if (group && root.contains(group)) {
-        const tag = group.dataset.tag;
-        if (tag) toggle(tag);
-        return;
-      }
-      // 그래프 아래 선택 바의 링크는 그대로 따라가게 둔다.
-      if (target?.closest('[data-tag-graph-bar]')) return;
-      if (selected !== null) select(null);
-    });
-
-    root.addEventListener('keydown', (event) => {
-      const target = event.target as Element | null;
-      const group = target?.closest<SVGGElement>('.tag-graph__node');
-      if (!group) return;
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        const tag = group.dataset.tag;
-        if (tag) toggle(tag);
-      }
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && selected !== null) select(null);
-    });
-
-    // 폭이 바뀌면 다시 배치한다.
+    // 폭이 바뀌면 다시 배치한다. 배율·위치는 그대로 두되 화면 밖으로 나가지 않게 맞춘다.
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver(() => {
         const next = Math.round(canvas.clientWidth);
         if (!next || Math.abs(next - width) < 2) return;
         window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(build, 160);
+        resizeTimer = window.setTimeout(() => {
+          build();
+          clampView();
+          applyView();
+        }, 160);
       });
       observer.observe(canvas);
     }
@@ -775,7 +1108,7 @@ const payload = JSON.stringify({
 
     // 웹폰트가 늦게 붙으면 라벨 폭이 달라지므로 한 번 더 잰다.
     document.fonts?.ready.then(() => {
-      if (Math.round(canvas.clientWidth) === width) build();
+      if (canvas && Math.round(canvas.clientWidth) === width) build();
     });
   }
 </script>

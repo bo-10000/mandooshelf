@@ -348,21 +348,35 @@ export interface TagGraphEdge {
   weight: number;
 }
 
+/** 그래프에서 태그를 골랐을 때 아래에 보여 줄 글 한 줄 */
+export interface TagGraphNote {
+  title: string;
+  /** 글 상세 페이지 링크 */
+  href: string;
+  categoryTitle: string;
+  source: string;
+  isRead: boolean;
+}
+
 export interface TagGraph {
   nodes: TagGraphNode[];
   edges: TagGraphEdge[];
   maxCount: number;
   maxWeight: number;
+  /** 태그별 글 목록 — 안 읽은 글 먼저, 같은 상태면 최근 발행순 */
+  notesByTag: Record<string, TagGraphNote[]>;
 }
 
 /**
  * 홈 하단 태그 관계 그래프용 데이터.
  * 노드는 글에 쓰인 고유 태그(글 수 = 크기), 엣지는 같은 글에 함께 달린 태그 쌍(공출현 글 수 = 굵기)이다.
+ * 태그를 고르면 아래에 그 태그가 달린 글이 뜨도록 글 목록도 함께 넘긴다.
  * 글을 추가·수정하면 빌드할 때마다 자동으로 다시 계산된다.
  */
 export function tagGraph(notes: Note[]): TagGraph {
   const byTag = new Map<string, number>();
   const pairs = new Map<string, number>();
+  const notesByTag = new Map<string, TagGraphNote[]>();
 
   for (const note of notes) {
     // 한 글 안에서 같은 태그가 두 번 적혀도 한 번만 센다.
@@ -389,11 +403,35 @@ export function tagGraph(notes: Note[]): TagGraph {
     })
     .sort((x, y) => y.weight - x.weight || x.a.localeCompare(y.a, 'en'));
 
+  // 태그별 글 목록 — 읽을 글이 먼저 오게 하고, 같은 상태면 최근 발행순으로 둔다.
+  const byReading = [...notes].sort((a, b) => {
+    if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
+    const at = a.published?.sort ?? Number.NEGATIVE_INFINITY;
+    const bt = b.published?.sort ?? Number.NEGATIVE_INFINITY;
+    if (at !== bt) return bt - at;
+    return a.title.localeCompare(b.title, 'ko');
+  });
+
+  for (const note of byReading) {
+    for (const tag of new Set(note.tags)) {
+      const list = notesByTag.get(tag) ?? [];
+      list.push({
+        title: note.title,
+        href: note.href,
+        categoryTitle: note.categoryTitle,
+        source: note.source,
+        isRead: note.isRead,
+      });
+      notesByTag.set(tag, list);
+    }
+  }
+
   return {
     nodes,
     edges,
     maxCount: nodes.reduce((max, node) => Math.max(max, node.count), 1),
     maxWeight: edges.reduce((max, edge) => Math.max(max, edge.weight), 1),
+    notesByTag: Object.fromEntries(notesByTag),
   };
 }
 
