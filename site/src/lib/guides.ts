@@ -56,6 +56,12 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
         items: [
           {
             category: 'knowledge',
+            slug: 'karpathy-llm-wiki-2026',
+            label: 'Karpathy LLM Wiki',
+            point: 'RAG 대신 LLM이 직접 쓰고 유지하는 위키 — 이 갈래 전체의 원형이 된 패턴',
+          },
+          {
+            category: 'knowledge',
             slug: 'woowahan-ai-knowledge-repo-2026',
             label: '배민 ① 지식저장소',
             point: 'AI가 왜 그럴듯하게 틀리는지, 문제를 지식 저장소로 정의한 출발점',
