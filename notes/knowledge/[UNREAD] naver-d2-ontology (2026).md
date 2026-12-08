@@ -78,3 +78,116 @@ status: unread
 - 발표는 이렇게 닫는다. **온톨로지는 지금의 질문에 대한 좋은 답일 뿐, 모든 질문의 답이 아니다.**
 - 핵심은 **질문을 정확히 듣고, 그때 가장 맞는 도구를 고르는 것**이다. 온톨로지도, RAG도, LLM 단독도 도구 중 하나다.
 - 마지막 문장이 이 발표를 요약한다. **"남는 것은 질문, 바뀌는 것은 구현."** 요구는 그대로인데 구현 방식은 계속 바뀐다는 뜻이다.
+
+## 보충: 질문 하나를 온톨로지로 바꿔 보기
+
+> 이 절은 발표 내용이 아니라, 발표의 방식(Object·Property·Link·Action)을 그대로 따라 직접 만들어 보기 위한 보충 설명입니다. 발표 목차에 있는 "요구사항을 정리하는 세 가지 기준"은 공개 자료에 내용이 없어, 대신 발표 후반의 FDE 여섯 항목(도메인·데이터 위치·용어 차이·제약·정확도 기준·우선순위)을 기준으로 삼았습니다.
+
+### 1. 질문을 그대로 모은다
+
+- CS 티켓·메신저·전화 메모에서 실제 문장을 20~30개 그대로 긁는다. 다듬지 말고 사용자가 쓴 말투 그대로 모은다.
+- 예: "S-15262 지금 어디예요?", "예외 난 소포 다시 보낼 수 있나요?", "이 화물 어느 기사님한테 배정됐어요?", "고객이 주소 바꿨대요", "택배사 어디예요?"
+- 좋은 질문의 기준은 **답이 한 문장으로 끝나고, 틀렸는지 그 자리에서 확인할 수 있는 것**이다. "물류 잘 되고 있나"처럼 대상이 없는 질문은 모델로 만들 수 없다.
+
+### 2. 질문을 조회와 조작으로 나눈다
+
+- **조회**: "어디 있나" → 현재 상태·마지막 스캔·예외 목록을 읽는 일. 실패해도 되돌릴 것이 없다.
+- **조작**: "다시 보내기" → 상태를 바꾸는 일. 잘못 실행하면 되돌리기 어려우므로 승인 지점이 필요하다.
+
+### 3. 질문에서 네 가지를 거꾸로 뽑는다
+
+- **Object**: Shipment(화물), Order(주문), Carrier(운송사), Driver(기사), ScanEvent(스캔 기록), Exception(예외)
+- **Property**: `Shipment.id`, `Shipment.status`(집화/간선/배송중/배송완료/예외), `Exception.type`(주소불명/부재/파손), `Exception.resolved`
+- **Link**: Shipment —belongs_to→ Order, Shipment —carried_by→ Carrier, Shipment —assigned_to→ Driver, Shipment —has_exception→ Exception, ScanEvent —scans→ Shipment
+- **Action**: `Redeliver(shipment)` — 현재 상태가 '예외'이고 주소가 유효할 때만, 실행 전 사람 승인. `ChangeAddress(shipment, address)` — 배송완료 전까지만.
+- **용어 정규화**는 모델을 만들 때 같이 한다. '택배사'·'운송사'·'배송업체'를 모두 `Carrier` 하나로 묶고, 질문을 해석하기 전에 이 사전을 먼저 본다.
+
+### 4. 같은 모델을 어디에 얹을까
+
+- **RDB**: 기존 테이블이 그대로 Object, 외래키가 Link, 상태 변경 서비스가 Action이 된다. 기존 시스템을 안 바꿔도 되지만, 관계를 여러 단계 건너는 질문은 JOIN이 길어진다.
+- **RDF/OWL**: 사실을 트리플(주어–관계–목적어)로 쌓고 스키마를 온톨로지 언어로 정의한다. 표준이라 도구끼리 주고받기 쉽다. 같은 질문을 Turtle과 SPARQL로 쓰면 이렇게 된다.
+
+```turtle
+@prefix ex: <https://example.com/logistics#> .
+
+ex:S-15262 a ex:Shipment ;
+    ex:status ex:InTransit ;
+    ex:carriedBy ex:CJ ;
+    ex:assignedTo ex:Driver-17 ;
+    ex:hasException ex:E-7781 .
+
+ex:E-7781 a ex:Exception ;
+    ex:type ex:AddressUnknown ;
+    ex:resolved false .
+```
+
+```sparql
+SELECT ?status ?type ?resolved WHERE {
+  ex:S-15262 ex:status ?status .
+  OPTIONAL {
+    ex:S-15262 ex:hasException ?e .
+    ?e ex:type ?type ;
+       ex:resolved ?resolved .
+  }
+}
+```
+
+- **그래프 DB**(Neo4j 등): 노드와 관계로 같은 내용을 담는다. 위 모델을 Cypher로 옮기면 이렇게 된다.
+
+```cypher
+MATCH (s:Shipment {id: 'S-15262'})
+OPTIONAL MATCH (s)-[:HAS_EXCEPTION]->(e:Exception)
+RETURN s.status AS status,
+       collect({type: e.type, resolved: e.resolved}) AS exceptions
+```
+
+- **Foundry**: 팔란티어처럼 온톨로지를 제품 중심에 두는 상용 플랫폼. 직접 깔지 않고 사는 방식이다.
+
+### 5. 에이전트가 부르는 함수로 노출한다
+
+- 발표에서 "자연어 질문이 함수 호출로 바뀐다"고 한 부분은, 결국 이 모델을 **조회 함수와 조작 함수로 감싸는 일**이다. 조회는 그냥 실행하고, 조작은 승인 대기로 돌려준다.
+- 조회 함수 예시:
+
+```json
+{
+  "name": "get_shipment",
+  "description": "화물의 현재 상태와 예외 목록을 조회한다",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "shipment_id": { "type": "string", "description": "예: S-15262" }
+    },
+    "required": ["shipment_id"]
+  }
+}
+```
+
+- 조작 함수 예시(승인 필요 표시):
+
+```json
+{
+  "name": "request_redelivery",
+  "description": "예외 화물의 재배송을 요청한다. 실행 전 사람 승인이 필요하다.",
+  "requires_approval": true,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "shipment_id": { "type": "string" },
+      "reason": { "type": "string" }
+    },
+    "required": ["shipment_id"]
+  }
+}
+```
+
+### 6. 처음부터 60개를 만들지 않는다
+
+- 데모 규모는 Object 60·Link 63·Action 31이지만, 그 크기는 질문이 쌓여서 커진 결과다.
+- 첫 주 목표는 Object 5개(Shipment·Order·Carrier·Driver·Exception), Link 5개, Action 1개(Redeliver)면 충분하다. 모은 질문 20개 중 몇 개에 답할 수 있는지 세어 보고, **답하지 못한 질문이 곧 다음 Object**가 된다.
+
+### 7. "됐다"고 말할 수 있는 확인 기준
+
+- 같은 질문을 Explorer와 에이전트에 던졌을 때 같은 답이 나오는가
+- Action을 실행하면 상태가 실제로 바뀌고 누가 언제 했는지 로그가 남는가
+- 승인 없이 실행하려 하면 막히는가
+- 용어를 바꿔 물어도('택배사' → '운송사') 같은 답이 나오는가
