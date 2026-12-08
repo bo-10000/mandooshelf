@@ -32,22 +32,20 @@ status: unread
 - 구성은 네 가지다. 대상(Object, 객체 속성) · 속성(Property) · 관계(Link, 관계 속성) · 조작(Action, 액션 수행 속성).
 - 관계마다 이름과 의미가 붙고, 조작 규칙까지 모델 안에 들어간다. 그래서 사람도 기계도 같은 의미로 읽는다.
 
-![클래스 다이어그램은 코드의 구조, ERD는 데이터의 구조, 온톨로지는 업무의 구조 — 운송사·화물·소포·스캔이벤트·배송예외가 관계 이름과 함께 이어지고, 재배송 같은 조작 규칙까지 모델 안에 있다](/mandooshelf/images/naver-d2-ontology-2026/01-ontology-definition.webp)
+![운송사·화물·소포·스캔이벤트·배송예외가 관계 이름과 함께 이어지고, 재배송 같은 조작 규칙까지 모델 안에 있는 업무 구조 다이어그램](/mandooshelf/images/naver-d2-ontology-2026/01-ontology-diagram.webp)
 
 ## 화물 하나를 따라가 보면
 
 - 탐색 화면에서 화물 하나를 펼치면 관계가 줄줄이 이어진다. 화물 → 운송사 → 소포 → 스캔이벤트 4건 → 배송예외 1건(수취거부·미해소).
 - "지금 어디 있고, 예외가 있나"라는 한 문장이 이 연결을 따라가면 답이 된다. 화물의 현재 상태는 '예외', 운송사는 운송한 곳, 소포는 화물에 담긴 소포, 배송예외는 수취거부이면서 미해소다.
 
-![화물 S-15262 하나에서 운송사·소포·스캔이벤트 4건·배송예외 1건까지 링크를 펼친 실제 화면](/mandooshelf/images/naver-d2-ontology-2026/02-ontology-explore.webp)
+![화물 S-15262 하나에서 운송사·소포·스캔이벤트 4건·배송예외 1건까지 링크를 펼친 실제 탐색 화면](/mandooshelf/images/naver-d2-ontology-2026/02-ontology-explore-graph.webp)
 
 ## 왜 지금 다시 온톨로지인가
 
 - 두 가지다. 흩어진 레거시 데이터(DB·Open API·MCP)를 이어 붙이는 것, 그리고 감이 아니라 데이터로 판단하는 것.
 - 구조는 **온톨로지 레이어** 하나를 두고, 그 아래에 사내 DB(택배·항만·창고·운송), 다른 부서 시스템, Open API, MCP·외부 도구를 붙인다. 위에는 사람, 앱·대시보드, 에이전트가 같은 모델을 본다.
 - 판단의 기준이 소스마다 흩어지지 않고 레이어 한 곳에 모인다.
-
-![사내 DB·Open API·MCP 위에 온톨로지 레이어를 두고, 사람·앱·에이전트가 그 위에서 같은 모델로 판단하는 구조](/mandooshelf/images/naver-d2-ontology-2026/03-why-layer.webp)
 
 ## 구축 ①: 스키마가 아니라 질문에서 시작
 
@@ -58,8 +56,6 @@ status: unread
   - ③ 기존 데이터로 답할 수 있는가
 - 그렇게 남은 출발 질문이 두 개다. Q1 조회 "S-15262 화물은 지금 어디 있고, 예외가 있었나?", Q2 조작 "예외 난 소포, 다시 배송 보낼 수 있나?"
 
-![요구사항 여럿을 세 기준(손이 가장 많이 가는가·바로 행동으로 이어지나·기존 데이터로 답하나)으로 걸러 출발 질문 두 개를 고르는 장면](/mandooshelf/images/naver-d2-ontology-2026/04-three-criteria.webp)
-
 ## 구축 ②: 질문을 거꾸로 풀면 네 가지
 
 - 질문 문장을 뜯으면 구성 요소가 나온다.
@@ -68,8 +64,6 @@ status: unread
   - 관계(관계 속성): Shipment → Parcel, Parcel → DeliveryException
   - 조작(액션 수행 속성): redeliver(재배송) — 승인 필요, 감사 기록
 - "적어야 하는 것은 이 네 가지뿐이고, 구현의 차이는 이걸 어디에 어떻게 적느냐의 차이"라고 정리한다.
-
-![질문 문장에서 대상·속성·관계·조작 네 가지를 거꾸로 뽑아내는 예시](/mandooshelf/images/naver-d2-ontology-2026/05-four-elements.webp)
 
 ## 구축 ③: 같은 사실, 세 가지 방식
 
@@ -85,17 +79,11 @@ status: unread
   - 적히는 곳: 컬럼명·문서·코드(사람이 읽음) / 데이터 안(추론기가 읽음) / 모델 안(사람·에이전트가 읽음)
 - 발표자는 여기서 한 번 짚는다. **잘 설계된 RDB 스키마는 이미 온톨로지**라고.
 
-![같은 사실 하나를 RDB의 외래 키, RDF/OWL의 트리플, Foundry의 객체·관계·액션 수행 속성으로 각각 적은 비교](/mandooshelf/images/naver-d2-ontology-2026/06-same-fact-three-ways.webp)
-
-![네 요소는 그대로 두고 적히는 곳만 다르다는 것을 정리한 표 — 사람이 읽는 곳, 추론기가 읽는 곳, 모델 안에서 사람과 에이전트가 읽는 곳](/mandooshelf/images/naver-d2-ontology-2026/07-where-it-is-written.webp)
-
 ## 구축 ④: 최소 모델에서 도메인 전체로
 
 - 데모 모델의 크기는 **객체 속성 60 · 관계 속성 63 · 액션 수행 속성 31**이다.
 - 물류 도메인 전체를 덮되, 질문 두 개에서 출발해 확장한 결과다.
 - 데이터는 리얼과 합성을 섞었다. 택배·항만/해운·WMS·TMS·이벤트는 실제 데이터, 주문·화물·배송 같은 거래 데이터는 합성(공개 참조 데이터 위에 synthetic 마킹)이다.
-
-![질문 두 개에서 출발해 객체 속성 60·관계 속성 63·액션 수행 속성 31까지 확장한 데모 모델](/mandooshelf/images/naver-d2-ontology-2026/08-model-size.webp)
 
 ## 활용: 데이터는 한 레이어로, 판단은 그 위에서
 
@@ -107,21 +95,19 @@ status: unread
 - 핵심 문장은 **"소스가 아니라 레이어를 본다"**. 판정과 판단의 기준이 레이어 한 곳에 있다.
 - 활용은 다시 질문을 낳는다. "운송사별 정시율은?"이라는 질문이 slaCompliance 함수를 추가시켰고, 함수는 7개에서 24개로 늘었다.
 
-![사람·운영 앱·에이전트·조작이 하나의 온톨로지 레이어를 함께 보고, 아래의 사내 DB·Open API·MCP·문서 스트림을 잇는 구조](/mandooshelf/images/naver-d2-ontology-2026/09-usage-layer.webp)
-
 ## 화면 실연 ①: 조회
 
 - Q1을 자연어로 던지면 에이전트가 `whereIsIt` 함수를 호출하고, 근거 객체를 링크로 펼쳐 보여 준다.
 - '택배사'와 '운송사'처럼 다르게 부르는 말은 Vocabulary로 정규화한다.
 
-![Q1 조회 실연 — 자연어 질문이 whereIsIt 함수 호출로 바뀌고, 근거 객체 링크와 용어 정규화를 거쳐 답한다](/mandooshelf/images/naver-d2-ontology-2026/10-demo-q1.webp)
+![Q1 조회 실연 — 자연어 질문이 whereIsIt 함수 호출로 바뀌고 근거 객체 링크와 용어 정규화를 거쳐 답하는 Foundry 화면](/mandooshelf/images/naver-d2-ontology-2026/03-demo-q1-view.webp)
 
 ## 화면 실연 ②: 조작
 
 - Q2 "다시 배송 보낼 수 있나?"는 바로 실행되지 않는다. 재배송 요청 → **승인 대기** → 사람 승인 → 반영, 조건이 안 맞으면 거부. 성공과 거부 모두 기록에 남는다.
 - 상태를 바꾸는 일은 되돌리기 어렵기 때문에, 승인 지점을 모델 안에 둔다.
 
-![Q2 조작 실연 — 재배송 요청이 승인 대기로 멈추고, 사람이 승인해야 반영되며 거부도 기록으로 남는다](/mandooshelf/images/naver-d2-ontology-2026/11-demo-q2.webp)
+![Q2 조작 실연 — 예외 난 소포의 Object Explorer에서 재배송 액션을 실행해 승인 대기로 넘기는 화면](/mandooshelf/images/naver-d2-ontology-2026/04-demo-q2-action.webp)
 
 ## 화면 실연 ③: App Builder
 
@@ -129,7 +115,7 @@ status: unread
 - 여러 도메인에 흩어진 사건은 하나의 타임라인으로 통합 추적한다.
 - **모델은 한 번, 화면은 필요한 만큼.** 새 요구가 생겨도 모델링부터 다시 하지 않는다.
 
-![WMS·TMS 관제 화면을 위젯으로 조립한 App Builder 데모 — 모델은 한 번, 화면은 필요한 만큼](/mandooshelf/images/naver-d2-ontology-2026/12-app-builder.webp)
+![창고 WMS 관제와 운송 TMS 관제 화면을 위젯으로 조립한 App Builder 데모](/mandooshelf/images/naver-d2-ontology-2026/05-app-builder-wms-tms.webp)
 
 ## LLM 단독 · RAG · 온톨로지는 대체재가 아니다
 
@@ -141,8 +127,6 @@ status: unread
   - 용어 혼돈: 무방비 / 임베딩 유사도 의존 / 정식 용어 = 고객이 쓰는 용어
   - 비용: 가장 낮음 / 중간(문서만 넣으면 됨) / 가장 높음(모델 설계)
 - 질문의 성격이 도구를 고른다.
-
-![LLM 단독·RAG·온톨로지+에이전트를 지식의 출처, 상태 질문, 집계 질문, 쓰기, 용어 혼돈, 비용으로 비교한 표](/mandooshelf/images/naver-d2-ontology-2026/13-compare.webp)
 
 ## FDE: 요구를 식별·파악하는 사람
 
@@ -156,8 +140,6 @@ status: unread
   - 우선순위: 요구가 충돌하면 무엇부터
 - **이 식별·파악이 끝나야 모델 구축도 시작된다.** 같은 기술도 현장마다 다르게 동작하는 이유가 여기에 있다.
 
-![FDE가 고객의 막연한 말을 도메인·데이터 위치·용어 차이·제약·정확도 기준·우선순위 여섯 가지로 분해해 구조화된 기술 과제로 바꾸는 과정](/mandooshelf/images/naver-d2-ontology-2026/14-fde.webp)
-
 ## 마지막: 온톨로지는 정답이 아니다
 
 - 세 문장으로 닫는다.
@@ -165,7 +147,3 @@ status: unread
   - 2년 전엔 RAG가, 그 전엔 파인튜닝이 답이었다. 새로운 기술은 언제나 등장하고 구현은 계속 교체된다.
   - 앞으로도 새 기술은 계속 나온다. 질문을 정확히 파악하고 가장 잘 맞는 도구를 고르면 된다.
 - 마지막 장의 문장이 발표 전체를 요약한다. **"남는 것은 질문, 바뀌는 것은 구현."**
-
-![온톨로지는 현재 질문에 대한 좋은 답일 뿐 — 2년 전엔 RAG, 그 전엔 파인튜닝이 답이었다는 세 문장 정리](/mandooshelf/images/naver-d2-ontology-2026/15-not-the-answer.webp)
-
-![End of Documents — 남는 것은 질문, 바뀌는 것은 구현](/mandooshelf/images/naver-d2-ontology-2026/16-end-of-documents.webp)
