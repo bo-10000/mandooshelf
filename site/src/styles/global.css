@@ -310,6 +310,54 @@ p {
   color: var(--accent);
 }
 
+/* 접는 섹션 — 제목 줄을 누르면 본문을 접고 편다. 처음에는 접힌 상태. */
+.section--fold .section__head {
+  margin-bottom: 0;
+}
+
+.section--fold .section__body {
+  margin-top: var(--space-4);
+}
+
+.section__body[hidden] {
+  display: none;
+}
+
+/* 제목 줄은 버튼 — 제목·편수·화살표를 한 덩어리로 눌러 같이 움직인다. */
+.section__toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  /* 누를 수 있는 면을 위아래로 조금 넓힌다(레이아웃 높이는 그대로). */
+  margin: -5px 0;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.section__chevron {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.18s ease, color 0.14s ease;
+}
+
+.section__toggle:hover .section__chevron {
+  color: var(--fg-1);
+}
+
+.section__toggle[aria-expanded='true'] .section__chevron {
+  transform: rotate(180deg);
+}
+
 /* ---------------------------------- 홈 ---------------------------------- */
 
 /* 홈 첫 화면의 제목은 위쪽 여백을 넉넉히 줘서 시선이 먼저 닿게 한다. */

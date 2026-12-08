@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NoteList from '../components/NoteList.astro';
+import FoldSection from '../components/FoldSection.astro';
 import TagGraph from '../components/TagGraph.astro';
 import {
   getAllNotes,
@@ -75,37 +76,22 @@ const graph = tagGraph(notes);
     </div>
   </section>
 
-  <section class="section" aria-labelledby="unread-title">
-    <div class="section__head">
-      <h2 class="section__title" id="unread-title">
-        안 읽은 글 <span class="section__count">{unread.length}</span>
-      </h2>
-      <a class="section__more" href={searchHref({ status: 'unread' })}>
-        더보기 →
-      </a>
-    </div>
+  <FoldSection id="unread" title="안 읽은 글" count={unread.length} moreHref={searchHref({ status: 'unread' })}>
     <NoteList notes={unreadPreview} showCategory emptyTitle="안 읽은 글 없음" />
-  </section>
+  </FoldSection>
 
-  <section class="section" aria-labelledby="engaged-title">
-    <div class="section__head">
-      <h2 class="section__title" id="engaged-title">
-        반응한 글 <span class="section__count">{engaged.length}</span>
-      </h2>
-      <a class="section__more" href={searchHref({ activity: 'engaged' })}>더보기 →</a>
-    </div>
+  <FoldSection
+    id="engaged"
+    title="반응한 글"
+    count={engaged.length}
+    moreHref={searchHref({ activity: 'engaged' })}
+  >
     <NoteList notes={engagedPreview} showCategory emptyTitle="반응한 글 없음" />
-  </section>
+  </FoldSection>
 
-  <section class="section" aria-labelledby="recent-title">
-    <div class="section__head">
-      <h2 class="section__title" id="recent-title">
-        읽은 글 <span class="section__count">{summary.read}</span>
-      </h2>
-      <a class="section__more" href={searchHref({ status: 'read' })}>더보기 →</a>
-    </div>
+  <FoldSection id="recent" title="읽은 글" count={summary.read} moreHref={searchHref({ status: 'read' })}>
     <NoteList notes={recentRead} showCategory emptyTitle="읽은 글 없음" />
-  </section>
+  </FoldSection>
 
   <section class="section" aria-labelledby="calendar-title">
     <div class="section__head">

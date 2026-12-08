@@ -1,0 +1,58 @@
+---
+/**
+ * 접고 펼 수 있는 홈 섹션.
+ * 제목 줄(버튼)을 누르면 본문을 접고 편다. 처음에는 접힌 상태로 시작하고,
+ * 편수는 접힌 상태에서도 제목 옆 숫자로 보인다.
+ * `더보기 →` 는 버튼 바깥의 링크라 눌러도 접기가 같이 동작하지 않는다.
+ */
+interface Props {
+  /** 섹션·본문 id 의 뿌리 (예: 'unread') */
+  id: string;
+  title: string;
+  count: number;
+  moreHref: string;
+}
+
+const { id, title, count, moreHref } = Astro.props;
+const titleId = `${id}-title`;
+const bodyId = `${id}-body`;
+---
+
+<section class="section section--fold" aria-labelledby={titleId}>
+  <div class="section__head">
+    <h2 class="section__title" id={titleId}>
+      <button type="button" class="section__toggle" aria-expanded="false" aria-controls={bodyId} data-fold-toggle>
+        <span class="section__label">{title}</span>
+        <span class="section__count">{count}</span>
+        <svg
+          class="section__chevron"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </button>
+    </h2>
+    <a class="section__more" href={moreHref}>더보기 →</a>
+  </div>
+  <div class="section__body" id={bodyId} data-fold-body hidden>
+    <slot />
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-fold-toggle]').forEach((toggle) => {
+    const body = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
+    if (!body) return;
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      body.hidden = open;
+    });
+  });
+</script>
