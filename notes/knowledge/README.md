@@ -1,7 +1,7 @@
 # knowledge
 
 팀 위키·지식베이스(Knowledge DB)·온톨로지와 GraphRAG 구축 사례를 모으는 폴더입니다.
-흩어진 지식을 어떻게 모으고, 최신으로 유지하고, 검색·그래프로 꺼내 쓰는지가 주제입니다. (읽음 5 / 전체 13)
+흩어진 지식을 어떻게 모으고, 최신으로 유지하고, 검색·그래프로 꺼내 쓰는지가 주제입니다. (읽음 5 / 전체 19)
 
 [← 전체 목록으로 돌아가기](../../README.md)
 
@@ -24,13 +24,19 @@
 7. [아임웹 Knowledge DB GOM](%5BUNREAD%5D%20imweb-knowledge-db-gom%20(2026).md) — 13년 치 회사 기억을 모은 사내 지식 DB, 작업 전 맥락 조회까지
 8. [실리콘투 도메인 지식 MCP 게이트웨이](%5BUNREAD%5D%20silicon2-domain-knowledge-mcp-gateway%20(2026).md) — `BGE-M3` + `pgvector` + `FTS5` 하이브리드가 사내 표준이 된 과정
 9. [토스 박씨·실록봇](%5BUNREAD%5D%20toss-frontend-ai-docs%20(2024).md) — 문서를 찾지 않게 만든 사내 검색·봇, 쓰는 일과 묻는 일의 순환
+10. [Cerebras 지식베이스](%5BUNREAD%5D%20cerebras-enterprise-knowledge-base%20(2026).md) — 단일 테이블·하이브리드 검색·RRF로 하루 1만 5천 질문을 받는 사내 KB
+11. [Alaan Brain](%5BUNREAD%5D%20alaan-brain-rag-failure%20(2026).md) — 검색 랭킹 버그로 에이전트가 조용히 틀린 답을 만든 기록
 
 **③ 온톨로지 · 지식그래프(GraphRAG)** — 관계망·추론 단계
 
-10. [NAVER D2 온톨로지](%5BUNREAD%5D%20naver-d2-ontology%20(2026).md) — 온톨로지 구축에서 활용까지, 개념을 먼저 잡는 글
-11. [NAVER D2 운영 지식그래프](%5BUNREAD%5D%20naver-d2-ops-knowledge-graph%20(2026).md) — 운영자 시간을 아끼는 그래프 기반 에이전트(RCA·Q&A)
-12. [Lowell Knowledge Graph](%5BUNREAD%5D%20llm-augmented-knowledge-graph-construction%20(2026).md) — LLM으로 지식그래프 구축하기, LLM Proposes, Code Decides
-13. [임프런 GraphRAG Part 6](%5BUNREAD%5D%20graphrag-llm-knowledge-graph-build%20(2026).md) — 그래프 RAG 파이프라인 구현, 엔티티·관계 추출부터 검증까지
+12. [NAVER D2 온톨로지](%5BUNREAD%5D%20naver-d2-ontology%20(2026).md) — 온톨로지 구축에서 활용까지, 개념을 먼저 잡는 글
+13. [NAVER D2 운영 지식그래프](%5BUNREAD%5D%20naver-d2-ops-knowledge-graph%20(2026).md) — 운영자 시간을 아끼는 그래프 기반 에이전트(RCA·Q&A)
+14. [Lowell Knowledge Graph](%5BUNREAD%5D%20llm-augmented-knowledge-graph-construction%20(2026).md) — LLM으로 지식그래프 구축하기, LLM Proposes, Code Decides
+15. [임프런 GraphRAG Part 6](%5BUNREAD%5D%20graphrag-llm-knowledge-graph-build%20(2026).md) — 그래프 RAG 파이프라인 구현, 엔티티·관계 추출부터 검증까지
+16. [Palantir 온톨로지 시스템](%5BUNREAD%5D%20palantir-ontology-system%20(2026).md) — 데이터·로직·액션·보안 네 겹으로 결정을 모델링하는 원전 개념
+17. [Netflix 엔터테인먼트 지식그래프](%5BUNREAD%5D%20netflix-entertainment-knowledge-graph%20(2025).md) — 온톨로지 + RDF 트리플 + 신뢰도, 그래프를 관계형 뷰로 내주기
+18. [Uber 설정 지식그래프](%5BUNREAD%5D%20uber-config-knowledge-graph-mcp%20(2025).md) — 커밋 전 교차 도메인 검증 + MCP로 여는 GraphRAG
+19. [Airbnb 아이덴티티 그래프](%5BUNREAD%5D%20airbnb-unified-knowledge-graph%20(2026).md) — 70억 노드 그래프를 사내 인프라로 옮긴 운영기
 
 ## 읽음 (5)
 
@@ -40,7 +46,7 @@
 - [부족한 건 모델이 아니라 팀 문서였다: 팀 공유 지식층 Third Brain 구축기 (2026)](naver-d2-third-brain-team-wiki%20(2026).md) — 알람 대응 에이전트가 팀이 아는 답(삭제된 데이터에 대한 정상 요청, 담당자 변경)을 못 맞힌 원인은 모델 성능이 아니라 팀 지식이 코드·로그·문서 어디에도 없고 사람 머릿속·이슈·메신저·개인 메모 네 곳에 흩어져 있어서라는 진단에서 출발한 NAVER 테크 플랫폼(Observability) 팀의 구축기. Confluence+임베딩보다 문서 220장 규모에서는 git과 grep이 맞다며 마크다운을 강제하는 GitHub Wiki로 옮기고, 라우팅 인덱스·쓰기 컨벤션·지식 페이지(한 문서 한 유형, Diátaxis) 3단 위에 스킬 4개(진입·초기 연결·조회·수정)를 얹어 초안 → 사람 승인 → `push`(Human-in-the-Loop)로 운영했으며, 반년 동안 커밋 800건 가까이가 쌓이는 동안 사람이 새로 지킬 절차는 늘지 않았다. 스킬 유무로 성공률 60% → 100%, 없을 때는 걸리는 시간이 3배였다는 테스트셋 결과도 함께 정리했다.
 - [AI에게 일머리 가르치기 ① 지식저장소: AI는 왜 자꾸 그럴듯하게 틀릴까? (2026)](woowahan-ai-knowledge-repo%20(2026).md) — 배달의민족 WMS플랫폼팀이 AI의 “그럴듯하지만 틀린 답”을 지식이 머릿속·슬랙·위키에 흩어진 탓으로 보고 GitLab에 세운 지식저장소 기록. 문서도 코드처럼 줄 단위 이력과 MR 검토를 남기려 위키 대신 GitLab을 골랐고, 소스(작업 기록 전부)와 번들(지금 유효한 지식만 정리한 정본)을 나눠 쌓는다. 배포가 끝나면 AI 에이전트가 정본 수정 MR을 올리고 사람이 승인하며, 문의 107건으로 채점했을 때 “해결+올바른 안내”가 51% → 79%로 올랐다(팀원 10명 커밋 2,124개·캔버스 153장·번들 문서 275장).
 
-## 안 읽음 (8)
+## 안 읽음 (14)
 
 - [[UNREAD] 운영자의 시간을 아끼는 AI 에이전트 1부: RCA·Q&A 운영 지식그래프 (2026)](%5BUNREAD%5D%20naver-d2-ops-knowledge-graph%20(2026).md)
 - [[UNREAD] 온톨로지, 구축에서 활용까지: 질문이 답을 설계한다 (2026)](%5BUNREAD%5D%20naver-d2-ontology%20(2026).md)
@@ -50,3 +56,9 @@
 - [[UNREAD] 13년치 회사 기억을 먹은 AI: 아임웹의 Knowledge DB 곰타운(GOM) 구축기 (2026)](%5BUNREAD%5D%20imweb-knowledge-db-gom%20(2026).md)
 - [[UNREAD] Essential GraphRAG Part 6: LLM으로 지식 그래프 구축 (2026)](%5BUNREAD%5D%20graphrag-llm-knowledge-graph-build%20(2026).md)
 - [[UNREAD] 토스 프론트엔드 개발자들이 더 이상 문서를 찾지 않는 이유 (2024)](%5BUNREAD%5D%20toss-frontend-ai-docs%20(2024).md)
+- [[UNREAD] Palantir 온톨로지 시스템: 데이터·로직·액션·보안을 한 겹으로 묶는 결정의 그릇 (2026)](%5BUNREAD%5D%20palantir-ontology-system%20(2026).md)
+- [[UNREAD] Cerebras 사내 지식베이스 구축기: 하루 1만 5천 질문을 받는 Slack·코드 검색 (2026)](%5BUNREAD%5D%20cerebras-enterprise-knowledge-base%20(2026).md)
+- [[UNREAD] 엔터테인먼트 지능을 여는 지식그래프: Netflix의 RDF 기반 엔터테인먼트 온톨로지 (2025)](%5BUNREAD%5D%20netflix-entertainment-knowledge-graph%20(2025).md)
+- [[UNREAD] Uber의 설정 지식그래프: GraphRAG와 MCP로 도메인 간 설정 검증하기 (2025)](%5BUNREAD%5D%20uber-config-knowledge-graph-mcp%20(2025).md)
+- [[UNREAD] Airbnb 아이덴티티 그래프 확장기: 사내 지식그래프 인프라로 옮기며 얻은 것 (2026)](%5BUNREAD%5D%20airbnb-unified-knowledge-graph%20(2026).md)
+- [[UNREAD] Alaan의 Brain은 왜 거짓말을 했나: 검색 랭킹 버그와 신뢰의 문제 (2026)](%5BUNREAD%5D%20alaan-brain-rag-failure%20(2026).md)

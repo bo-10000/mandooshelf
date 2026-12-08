@@ -20,11 +20,11 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 
 - [**recommendation**](notes/recommendation/) · 추천 시스템·개인화·랭킹·파운데이션 모델 (읽음 4 / 전체 8)
 - [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용 (읽음 3 / 전체 8)
-- [**knowledge**](notes/knowledge/) · 팀 위키·지식베이스(Knowledge DB)·온톨로지·GraphRAG 구축 사례 (읽음 5 / 전체 13)
+- [**knowledge**](notes/knowledge/) · 팀 위키·지식베이스(Knowledge DB)·온톨로지·GraphRAG 구축 사례 (읽음 5 / 전체 19)
 - [**engineering**](notes/engineering/) · 로그·데이터 수집·개발 도구·플랫폼 (읽음 4 / 전체 5)
 - [**etc**](notes/etc/) · 추천·에이전트로 묶기 애매한 글 (읽음 3 / 전체 3)
 
-## 📌 안 읽은 글 (18)
+## 📌 안 읽은 글 (24)
 
 - [에이전트, 개념부터 같이 정리해봐요 - 워크플로와 하네스, 도구 (2026)](notes/ai-agent/%5BUNREAD%5D%20naver-d2-agent-workflow-harness-tools%20(2026).md) · NAVER D2
 - [토스페이먼츠는 왜, 어떻게 AI 에이전트용 개발자 문서를 만들었나 (MCP·llms.txt·Quick Reference) (2025)](notes/ai-agent/%5BUNREAD%5D%20tosspayments-mcp-agent-docs%20(2025).md) · 토스페이먼츠
@@ -44,6 +44,12 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 - [운영자의 시간을 아끼는 AI 에이전트 1부: RCA·Q&A 운영 지식그래프 (2026)](notes/knowledge/%5BUNREAD%5D%20naver-d2-ops-knowledge-graph%20(2026).md) · NAVER D2
 - [LLM-Augmented Knowledge Graph Construction (2026)](notes/knowledge/%5BUNREAD%5D%20llm-augmented-knowledge-graph-construction%20(2026).md) · Lowell Notes
 - [Essential GraphRAG Part 6: LLM으로 지식 그래프 구축 (2026)](notes/knowledge/%5BUNREAD%5D%20graphrag-llm-knowledge-graph-build%20(2026).md) · 임프런 블로그
+- [Palantir 온톨로지 시스템: 데이터·로직·액션·보안을 한 겹으로 묶는 결정의 그릇 (2026)](notes/knowledge/%5BUNREAD%5D%20palantir-ontology-system%20(2026).md) · Palantir
+- [Cerebras 사내 지식베이스 구축기: 하루 1만 5천 질문을 받는 Slack·코드 검색 (2026)](notes/knowledge/%5BUNREAD%5D%20cerebras-enterprise-knowledge-base%20(2026).md) · Cerebras
+- [엔터테인먼트 지능을 여는 지식그래프: Netflix의 RDF 기반 엔터테인먼트 온톨로지 (2025)](notes/knowledge/%5BUNREAD%5D%20netflix-entertainment-knowledge-graph%20(2025).md) · Netflix TechBlog
+- [Uber의 설정 지식그래프: GraphRAG와 MCP로 도메인 간 설정 검증하기 (2025)](notes/knowledge/%5BUNREAD%5D%20uber-config-knowledge-graph-mcp%20(2025).md) · Uber · GraphSummit NYC 25
+- [Airbnb 아이덴티티 그래프 확장기: 사내 지식그래프 인프라로 옮기며 얻은 것 (2026)](notes/knowledge/%5BUNREAD%5D%20airbnb-unified-knowledge-graph%20(2026).md) · Airbnb Tech Blog
+- [Alaan의 Brain은 왜 거짓말을 했나: 검색 랭킹 버그와 신뢰의 문제 (2026)](notes/knowledge/%5BUNREAD%5D%20alaan-brain-rag-failure%20(2026).md) · Alaan Engineering
 
 ## 📝 관리 규칙
 
