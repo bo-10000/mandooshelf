@@ -38,8 +38,8 @@ export interface CategoryGuide {
   /** 펼쳤을 때 맨 위에 붙는 한 줄 */
   summary: string;
   groups: CategoryGuideGroup[];
-  /** 이 카테고리 밖에 있는, 같이 보면 좋은 글 */
-  extras: { title: string; items: CategoryGuideItem[] };
+  /** 이 카테고리 밖에 있는, 같이 보면 좋은 글 — 없으면 생략한다. */
+  extras?: { title: string; items: CategoryGuideItem[] };
 }
 
 export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
@@ -149,16 +149,5 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
         ],
       },
     ],
-    extras: {
-      title: '참고',
-      items: [
-        {
-          category: 'recommendation',
-          slug: 'toss-securities-graph-rag-2026',
-          label: '토스증권 그래프 RAG',
-          point: '추천·검색에서의 GraphRAG 적용 사례 — 금융 온톨로지 위 서브그래프 탐색',
-        },
-      ],
-    },
   },
 };

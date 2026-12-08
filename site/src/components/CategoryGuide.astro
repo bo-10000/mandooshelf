@@ -46,7 +46,7 @@ const guides = Object.values(CATEGORY_GUIDES).map((guide) => {
     items: group.items.map(resolve),
   }));
   const main = groups.flatMap((group) => group.items);
-  const extras = guide.extras.items.map(resolve);
+  const extras = guide.extras ? { ...guide.extras, items: guide.extras.items.map(resolve) } : null;
   const total = main.filter((item) => item.note).length;
   const read = main.filter((item) => item.note?.isRead).length;
   let number = 0;
@@ -57,7 +57,7 @@ const guides = Object.values(CATEGORY_GUIDES).map((guide) => {
       ...group,
       items: group.items.map((item) => ({ ...item, number: (number += 1) })),
     })),
-    extras: { ...guide.extras, items: extras },
+    extras,
     total,
     read,
   };
@@ -139,39 +139,41 @@ const guides = Object.values(CATEGORY_GUIDES).map((guide) => {
           </section>
         ))}
 
-        <section class="guide-group guide-group--extras">
-          <h3 class="guide-group__head">
-            <span class="guide-group__title">{guide.extras.title}</span>
-          </h3>
-          <ul class="guide-list guide-list--extras">
-            {guide.extras.items.map((item) => (
-              <li class="guide-item guide-item--extra">
-                <div class="guide-item__main">
-                  <div class="guide-item__title-row">
-                    {item.note ? (
-                      <a class="guide-item__title" href={item.note.href} title={item.note.title}>
-                        {item.title}
-                      </a>
-                    ) : (
-                      <span class="guide-item__title">{item.title}</span>
-                    )}
-                    {item.note && (
-                      <span class:list={['badge', item.note.isRead ? 'badge--read' : 'badge--unread']}>
-                        <span class="badge__dot" aria-hidden="true" />
-                        {item.note.isRead ? '읽음' : '안 읽음'}
-                      </span>
-                    )}
+        {guide.extras && (
+          <section class="guide-group guide-group--extras">
+            <h3 class="guide-group__head">
+              <span class="guide-group__title">{guide.extras.title}</span>
+            </h3>
+            <ul class="guide-list guide-list--extras">
+              {guide.extras.items.map((item) => (
+                <li class="guide-item guide-item--extra">
+                  <div class="guide-item__main">
+                    <div class="guide-item__title-row">
+                      {item.note ? (
+                        <a class="guide-item__title" href={item.note.href} title={item.note.title}>
+                          {item.title}
+                        </a>
+                      ) : (
+                        <span class="guide-item__title">{item.title}</span>
+                      )}
+                      {item.note && (
+                        <span class:list={['badge', item.note.isRead ? 'badge--read' : 'badge--unread']}>
+                          <span class="badge__dot" aria-hidden="true" />
+                          {item.note.isRead ? '읽음' : '안 읽음'}
+                        </span>
+                      )}
+                    </div>
+                    <p class="guide-item__point">
+                      {inlineParts(item.point).map((part) =>
+                        part.code ? <code>{part.text}</code> : part.text,
+                      )}
+                    </p>
                   </div>
-                  <p class="guide-item__point">
-                    {inlineParts(item.point).map((part) =>
-                      part.code ? <code>{part.text}</code> : part.text,
-                    )}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </details>
   ))

@@ -32,8 +32,6 @@
 12. [Lowell Knowledge Graph](%5BUNREAD%5D%20llm-augmented-knowledge-graph-construction%20(2026).md) — LLM으로 지식그래프 구축하기, LLM Proposes, Code Decides
 13. [임프런 GraphRAG Part 6](%5BUNREAD%5D%20graphrag-llm-knowledge-graph-build%20(2026).md) — 그래프 RAG 파이프라인 구현, 엔티티·관계 추출부터 검증까지
 
-- *(참고)* [토스증권 그래프 RAG](../recommendation/%5BUNREAD%5D%20toss-securities-graph-rag%20(2026).md) — 추천·검색에서의 GraphRAG 적용 사례, 금융 온톨로지 위 서브그래프 탐색
-
 ## 읽음 (5)
 
 - [AI에게 도메인을 가르치다 두 번 갈아엎은 이야기: LLM Wiki와 RAG 혼합기 (2026)](kurly-llm-wiki-rag%20(2026).md) — 컬리 딜리버리프로덕트 팀이 회사 도메인을 아는 AI를 만들려고 지식베이스 구조를 세 번 바꾸고 두 번 갈아엎은 기록. Karpathy의 LLM Wiki 패턴으로 마크다운 지식을 쌓아 시작해, 키워드 색인 파일 → 본문 임베딩(`sqlite-vec` + `multilingual-e5-small`) → 요약 임베딩 + 본문 FTS5(키워드) 혼합으로 옮겼고, 갈아엎을 때마다 토큰 효율·컨텍스트 누락·잘못된 참조 세 축으로 비교했다. 2단계에서 문서 85%가 512토큰에서 잘리는데도 검색이 된 이유가 '요약 헤딩을 임베딩하고 있었기 때문'이라는 발견이 3단계(한 문서 한 주제 + 요약은 임베딩·약어는 FTS5)의 근거가 됐다. 결국 정교해진 것보다 무엇을 모델에 맡기고 무엇을 사람·도구에 분담할지 경계를 옮긴 작업이었다는 회고로 끝난다.

@@ -18,13 +18,13 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 
 ## 📂 카테고리
 
-- [**recommendation**](notes/recommendation/) · 추천 시스템·개인화·랭킹·파운데이션 모델 (읽음 4 / 전체 9)
+- [**recommendation**](notes/recommendation/) · 추천 시스템·개인화·랭킹·파운데이션 모델 (읽음 4 / 전체 8)
 - [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용 (읽음 3 / 전체 8)
 - [**knowledge**](notes/knowledge/) · 팀 위키·지식베이스(Knowledge DB)·온톨로지·GraphRAG 구축 사례 (읽음 5 / 전체 13)
 - [**engineering**](notes/engineering/) · 로그·데이터 수집·개발 도구·플랫폼 (읽음 4 / 전체 5)
 - [**etc**](notes/etc/) · 추천·에이전트로 묶기 애매한 글 (읽음 3 / 전체 3)
 
-## 📌 안 읽은 글 (19)
+## 📌 안 읽은 글 (18)
 
 - [에이전트, 개념부터 같이 정리해봐요 - 워크플로와 하네스, 도구 (2026)](notes/ai-agent/%5BUNREAD%5D%20naver-d2-agent-workflow-harness-tools%20(2026).md) · NAVER D2
 - [토스페이먼츠는 왜, 어떻게 AI 에이전트용 개발자 문서를 만들었나 (MCP·llms.txt·Quick Reference) (2025)](notes/ai-agent/%5BUNREAD%5D%20tosspayments-mcp-agent-docs%20(2025).md) · 토스페이먼츠
@@ -44,7 +44,6 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 - [운영자의 시간을 아끼는 AI 에이전트 1부: RCA·Q&A 운영 지식그래프 (2026)](notes/knowledge/%5BUNREAD%5D%20naver-d2-ops-knowledge-graph%20(2026).md) · NAVER D2
 - [LLM-Augmented Knowledge Graph Construction (2026)](notes/knowledge/%5BUNREAD%5D%20llm-augmented-knowledge-graph-construction%20(2026).md) · Lowell Notes
 - [Essential GraphRAG Part 6: LLM으로 지식 그래프 구축 (2026)](notes/knowledge/%5BUNREAD%5D%20graphrag-llm-knowledge-graph-build%20(2026).md) · 임프런 블로그
-- [토스증권 추천과 검색은 어떻게 진화하고 있을까? (2026)](notes/recommendation/%5BUNREAD%5D%20toss-securities-graph-rag%20(2026).md) · TOSS Tech
 
 ## 📝 관리 규칙
 
