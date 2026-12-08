@@ -1,7 +1,7 @@
 # knowledge
 
 팀 위키·지식베이스(Knowledge DB)·온톨로지와 GraphRAG 구축 사례를 모으는 폴더입니다.
-흩어진 지식을 어떻게 모으고, 최신으로 유지하고, 검색·그래프로 꺼내 쓰는지가 주제입니다. (읽음 4 / 전체 13)
+흩어진 지식을 어떻게 모으고, 최신으로 유지하고, 검색·그래프로 꺼내 쓰는지가 주제입니다. (읽음 5 / 전체 13)
 
 [← 전체 목록으로 돌아가기](../../README.md)
 
@@ -19,7 +19,7 @@
 
 **② 위키 + Vector DB · RAG 확장형** — 동의어·대규모 사내 지식 대응
 
-5. [컬리 LLM Wiki + RAG 혼합기](%5BUNREAD%5D%20kurly-llm-wiki-rag%20(2026).md) — `sqlite-vec` + `FTS5` 혼합으로 두 번 갈아엎은 과정
+5. [컬리 LLM Wiki + RAG 혼합기](kurly-llm-wiki-rag%20(2026).md) — `sqlite-vec` + `FTS5` 혼합으로 두 번 갈아엎은 과정
 6. [프리윌린 AI 위키](%5BUNREAD%5D%20freewheelin-ai-knowledge-wiki%20(2026).md) — 갱신 94% 자동화 + QMD 벡터 인덱싱
 7. [아임웹 Knowledge DB GOM](%5BUNREAD%5D%20imweb-knowledge-db-gom%20(2026).md) — 13년 치 회사 기억을 모은 사내 지식 DB, 작업 전 맥락 조회까지
 8. [실리콘투 도메인 지식 MCP 게이트웨이](%5BUNREAD%5D%20silicon2-domain-knowledge-mcp-gateway%20(2026).md) — `BGE-M3` + `pgvector` + `FTS5` 하이브리드가 사내 표준이 된 과정
@@ -34,21 +34,21 @@
 
 - *(참고)* [토스증권 그래프 RAG](../recommendation/%5BUNREAD%5D%20toss-securities-graph-rag%20(2026).md) — 추천·검색에서의 GraphRAG 적용 사례, 금융 온톨로지 위 서브그래프 탐색
 
-## 읽음 (4)
+## 읽음 (5)
 
+- [AI에게 도메인을 가르치다 두 번 갈아엎은 이야기: LLM Wiki와 RAG 혼합기 (2026)](kurly-llm-wiki-rag%20(2026).md) — 컬리 딜리버리프로덕트 팀이 회사 도메인을 아는 AI를 만들려고 지식베이스 구조를 세 번 바꾸고 두 번 갈아엎은 기록. Karpathy의 LLM Wiki 패턴으로 마크다운 지식을 쌓아 시작해, 키워드 색인 파일 → 본문 임베딩(`sqlite-vec` + `multilingual-e5-small`) → 요약 임베딩 + 본문 FTS5(키워드) 혼합으로 옮겼고, 갈아엎을 때마다 토큰 효율·컨텍스트 누락·잘못된 참조 세 축으로 비교했다. 2단계에서 문서 85%가 512토큰에서 잘리는데도 검색이 된 이유가 '요약 헤딩을 임베딩하고 있었기 때문'이라는 발견이 3단계(한 문서 한 주제 + 요약은 임베딩·약어는 FTS5)의 근거가 됐다. 결국 정교해진 것보다 무엇을 모델에 맡기고 무엇을 사람·도구에 분담할지 경계를 옮긴 작업이었다는 회고로 끝난다.
 - [LLM Wiki: A pattern for building personal knowledge bases using LLMs (2026)](karpathy-llm-wiki%20(2026).md) — 질문이 올 때마다 원문에서 조각을 다시 찾고 끝나면 아무것도 남지 않는 RAG와 달리, 사용자와 원문 사이에 LLM이 직접 쓰고 고치는 마크다운 위키를 두어 지식이 복리로 쌓이게 하는 Karpathy의 아이디어 문서. 원문(raw)·위키(wiki)·스키마(schema) 3층으로 나눠 원문은 사람이 고르기만 하고 LLM은 읽기만 하며, 위키의 작성·상호 참조·모순 표시·유지보수는 전부 LLM이 맡는다. Claude Code의 `CLAUDE.md`·Codex의 `AGENTS.md` 같은 스키마 파일이 LLM을 규율 있는 위키 관리자로 만드는 핵심이고, 사람에게는 자료 선택·방향·질문만 남는다.
 - [LLM Wiki: 코드를 근거로 스스로 최신화되는 도메인 지식 SSOT 만들기 (2026)](line-llm-wiki-knowledge-ssot%20(2026).md) — LINE Plus 글로벌 이커머스 플랫폼 팀이 MSA에 흩어진 도메인 지식을 코드 기준의 SSOT로 모은 기록. 코드에서 뽑은 스펙과 그 판단 배경을 변경 이력째 보존하는 raw, LLM이 raw를 읽어 현시점에 유효한 도메인 문서로 재구성한 knowledge 두 층 위에 baseline 스펙·PR 변경 스펙 스킬, raw를 knowledge로 옮기는 ingest, 어긋난 곳을 되돌리는 lint를 얹고 PR 병합을 트리거로 GitHub Actions에서 돌려, 사람에게는 모호한 지점 확정과 스펙 변경 PR 리뷰만 남긴 구조를 정리했다.
 - [부족한 건 모델이 아니라 팀 문서였다: 팀 공유 지식층 Third Brain 구축기 (2026)](naver-d2-third-brain-team-wiki%20(2026).md) — 알람 대응 에이전트가 팀이 아는 답(삭제된 데이터에 대한 정상 요청, 담당자 변경)을 못 맞힌 원인은 모델 성능이 아니라 팀 지식이 코드·로그·문서 어디에도 없고 사람 머릿속·이슈·메신저·개인 메모 네 곳에 흩어져 있어서라는 진단에서 출발한 NAVER 테크 플랫폼(Observability) 팀의 구축기. Confluence+임베딩보다 문서 220장 규모에서는 git과 grep이 맞다며 마크다운을 강제하는 GitHub Wiki로 옮기고, 라우팅 인덱스·쓰기 컨벤션·지식 페이지(한 문서 한 유형, Diátaxis) 3단 위에 스킬 4개(진입·초기 연결·조회·수정)를 얹어 초안 → 사람 승인 → `push`(Human-in-the-Loop)로 운영했으며, 반년 동안 커밋 800건 가까이가 쌓이는 동안 사람이 새로 지킬 절차는 늘지 않았다. 스킬 유무로 성공률 60% → 100%, 없을 때는 걸리는 시간이 3배였다는 테스트셋 결과도 함께 정리했다.
 - [AI에게 일머리 가르치기 ① 지식저장소: AI는 왜 자꾸 그럴듯하게 틀릴까? (2026)](woowahan-ai-knowledge-repo%20(2026).md) — 배달의민족 WMS플랫폼팀이 AI의 “그럴듯하지만 틀린 답”을 지식이 머릿속·슬랙·위키에 흩어진 탓으로 보고 GitLab에 세운 지식저장소 기록. 문서도 코드처럼 줄 단위 이력과 MR 검토를 남기려 위키 대신 GitLab을 골랐고, 소스(작업 기록 전부)와 번들(지금 유효한 지식만 정리한 정본)을 나눠 쌓는다. 배포가 끝나면 AI 에이전트가 정본 수정 MR을 올리고 사람이 승인하며, 문의 107건으로 채점했을 때 “해결+올바른 안내”가 51% → 79%로 올랐다(팀원 10명 커밋 2,124개·캔버스 153장·번들 문서 275장).
 
-## 안 읽음 (9)
+## 안 읽음 (8)
 
 - [[UNREAD] 운영자의 시간을 아끼는 AI 에이전트 1부: RCA·Q&A 운영 지식그래프 (2026)](%5BUNREAD%5D%20naver-d2-ops-knowledge-graph%20(2026).md)
 - [[UNREAD] 온톨로지, 구축에서 활용까지: 질문이 답을 설계한다 (2026)](%5BUNREAD%5D%20naver-d2-ontology%20(2026).md)
 - [[UNREAD] LLM-Augmented Knowledge Graph Construction (2026)](%5BUNREAD%5D%20llm-augmented-knowledge-graph-construction%20(2026).md)
 - [[UNREAD] 지식 접근 비용을 0에 가깝게: 사람이 쓰는 위키를 포기한 사내 지식봇 구축기 (2026)](%5BUNREAD%5D%20freewheelin-ai-knowledge-wiki%20(2026).md)
 - [[UNREAD] 실리콘투의 사내 지식 MCP 게이트웨이 구축기: 권한을 검색 전에 막는 지식 토대 (2026)](%5BUNREAD%5D%20silicon2-domain-knowledge-mcp-gateway%20(2026).md)
-- [[UNREAD] AI에게 도메인을 가르치다 두 번 갈아엎은 이야기: LLM Wiki와 RAG 혼합기 (2026)](%5BUNREAD%5D%20kurly-llm-wiki-rag%20(2026).md)
 - [[UNREAD] 13년치 회사 기억을 먹은 AI: 아임웹의 Knowledge DB 곰타운(GOM) 구축기 (2026)](%5BUNREAD%5D%20imweb-knowledge-db-gom%20(2026).md)
 - [[UNREAD] Essential GraphRAG Part 6: LLM으로 지식 그래프 구축 (2026)](%5BUNREAD%5D%20graphrag-llm-knowledge-graph-build%20(2026).md)
 - [[UNREAD] 토스 프론트엔드 개발자들이 더 이상 문서를 찾지 않는 이유 (2024)](%5BUNREAD%5D%20toss-frontend-ai-docs%20(2024).md)

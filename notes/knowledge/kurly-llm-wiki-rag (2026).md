@@ -4,7 +4,8 @@ published_at: 2026-05-21
 source: "컬리 기술 블로그"
 url: "https://helloworld.kurly.com/blog/2026-delivery-domain-rag/"
 tags: [rag, knowledge-management, retrieval]
-status: unread
+status: read
+read_at: "2026-12-08"
 ---
 
 ## 한 줄 요약
