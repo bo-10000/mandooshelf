@@ -126,7 +126,7 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
             category: 'knowledge',
             slug: 'naver-d2-ontology-2026',
             label: 'NAVER D2 온톨로지',
-            point: '온톨로지 구축에서 활용까지 — 개념을 먼저 잡는 글',
+            point: '질문에서 네 요소를 뽑아 구축·화면 데모·도구 선택까지 — 온톨로지를 처음 잡는 글',
           },
           {
             category: 'knowledge',
