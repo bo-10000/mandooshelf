@@ -166,6 +166,12 @@ const CATEGORY_META: Record<string, { title: string }> = {
   engineering: {
     title: '엔지니어링',
   },
+  'ui-ux': {
+    title: 'UI/UX',
+  },
+  industry: {
+    title: '산업·AX',
+  },
   etc: {
     title: '기타',
   },
