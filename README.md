@@ -22,13 +22,13 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 
 - [**recommendation**](notes/recommendation/) · 추천 시스템·개인화·랭킹·파운데이션 모델 (읽음 4 / 전체 8)
 - [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용 (읽음 3 / 전체 12)
-- [**knowledge**](notes/knowledge/) · 팀 위키·지식베이스(Knowledge DB)·온톨로지·GraphRAG 구축 사례 (읽음 6 / 전체 19)
+- [**knowledge**](notes/knowledge/) · 팀 위키·지식베이스(Knowledge DB)·온톨로지·GraphRAG 구축 사례 (읽음 7 / 전체 19)
 - [**engineering**](notes/engineering/) · 로그·데이터 수집·개발 도구·플랫폼 (읽음 3 / 전체 5)
 - [**ui-ux**](notes/ui-ux/) · 화면·인터랙션·사용자 경험 설계 (읽음 0 / 전체 2)
 - [**industry**](notes/industry/) · 조직의 AI 전환(AX)·AI 산업·인프라 동향 (읽음 1 / 전체 5)
 - [**etc**](notes/etc/) · 추천·에이전트로 묶기 애매한 글 (읽음 3 / 전체 3)
 
-## 📌 안 읽은 글 (34)
+## 📌 안 읽은 글 (33)
 
 - [에이전트, 개념부터 같이 정리해봐요 - 워크플로와 하네스, 도구 (2026)](notes/ai-agent/%5BUNREAD%5D%20naver-d2-agent-workflow-harness-tools%20(2026).md) · NAVER D2
 - [토스페이먼츠는 왜, 어떻게 AI 에이전트용 개발자 문서를 만들었나 (MCP·llms.txt·Quick Reference) (2025)](notes/ai-agent/%5BUNREAD%5D%20tosspayments-mcp-agent-docs%20(2025).md) · 토스페이먼츠
@@ -40,7 +40,6 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 - [PinFM: Foundation Model for User Activity Sequences (2025)](notes/recommendation/%5BUNREAD%5D%20pinterest-pinfm-user-activity-sequence-foundation-model%20(2025).md) · Pinterest · arXiv 2507.12704
 - [Generalized User Representations for Large-Scale Recommendations (2025)](notes/recommendation/%5BUNREAD%5D%20spotify-generalized-user-representations%20(2025).md) · Spotify Research · RecSys 2025
 - [지식 접근 비용을 0에 가깝게: 사람이 쓰는 위키를 포기한 사내 지식봇 구축기 (2026)](notes/knowledge/%5BUNREAD%5D%20freewheelin-ai-knowledge-wiki%20(2026).md) · 프리윌린 블로그
-- [13년치 회사 기억을 먹은 AI: 아임웹의 Knowledge DB 곰타운(GOM) 구축기 (2026)](notes/knowledge/%5BUNREAD%5D%20imweb-knowledge-db-gom%20(2026).md) · 아임웹 테크
 - [실리콘투의 사내 지식 MCP 게이트웨이 구축기: 권한을 검색 전에 막는 지식 토대 (2026)](notes/knowledge/%5BUNREAD%5D%20silicon2-domain-knowledge-mcp-gateway%20(2026).md) · AWS 기술 블로그
 - [6만 명이 쓰는 AI 세컨드 브레인: PARA 워크스페이스와 마크다운 스킬 (Meta) (2026)](notes/ai-agent/%5BUNREAD%5D%20meta-ai-second-brain%20(2026).md) · Medium · Analytics at Meta
 - [토스 프론트엔드 개발자들이 더 이상 문서를 찾지 않는 이유 (2024)](notes/knowledge/%5BUNREAD%5D%20toss-frontend-ai-docs%20(2024).md) · TOSS Tech

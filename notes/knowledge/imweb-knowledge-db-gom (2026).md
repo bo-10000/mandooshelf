@@ -4,7 +4,8 @@ published_at: 2026-04-16
 source: "아임웹 테크"
 url: "https://tech.imweb.me/posts/ai-knowledge-db-context/"
 tags: [ai-agent, knowledge-management, operations]
-status: unread
+status: read
+read_at: "2026-12-13"
 ---
 
 ## 한 줄 요약
@@ -33,7 +34,7 @@ status: unread
   - `gom code impact` — 변경 영향도 분석
   - `gom learn search` — 과거 교정된 규칙 확인
 - 일반 AI 챗봇은 **물어보면 검색**한다. GOM은 다르다. **AI 에이전트가 작업을 시작하기 전에 자동으로 과거 맥락을 조회**하고, Claude Code의 guardrail이 그것을 강제한다.
-  - 1순위: **GOM CLI + 세션 DB 병행** — 항상 1순위. `gom slack/jira/notion search`로 히스토리를 파악하고 Notion 세션 DB에서 과거 유사 작업·장애 선례를 동시 조회
+  - 1순위: **GOM CLI + 세션 DB 병행** — 항상 1순위. 둘은 보는 대상이 다르다. `gom`은 Slack·Jira·Notion·코드 같은 **원본(raw) 사내 데이터**를 직접 검색하는 도구이고, Notion **세션 DB**는 엔지니어와 AI가 처리한 과거 작업 이력·판정 기준·회고 교훈을 따로 쌓아 둔 로그 DB다. 그래서 `gom slack/jira/notion search`로 원본 히스토리를 파악하는 동시에, 세션 DB에서 과거 유사 작업·장애 선례를 함께 조회한다.
   - 2순위: API 직접 호출(Python requests·curl·CLI)
   - 3순위: MCP 서버 도구
   - 최후: Chrome 브라우저 자동화
