@@ -54,7 +54,7 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 - [Airbnb 아이덴티티 그래프 확장기: 사내 지식그래프 인프라로 옮기며 얻은 것 (2026)](notes/knowledge/%5BUNREAD%5D%20airbnb-unified-knowledge-graph%20(2026).md) · Airbnb Tech Blog
 - [Alaan의 Brain은 왜 거짓말을 했나: 검색 랭킹 버그와 신뢰의 문제 (2026)](notes/knowledge/%5BUNREAD%5D%20alaan-brain-rag-failure%20(2026).md) · Alaan Engineering
 - [프롬프트에서 해법까지: 우버 직원들이 AI로 만든 3만 개 앱을 떠받치는 플랫폼 (2026)](notes/ai-agent/%5BUNREAD%5D%20uber-vibe-agent-app-platform%20(2026).md) · Uber
-- [날 부르지 마세요, 제가 먼저 봤어요: 우아한형제들 주문채널팀의 에러 분석 AI 에이전트 '돈콜미' (2026)](notes/ai-agent/%5BUNREAD%5D%20woowahan-doncallme-error-agent%20(2026).md) · 우아한형제들 기술블로그
+- [날 부르지 마세요, 제가 먼저 봤어요: 우아한형제들 주문접수채널팀의 에러 분석 AI 에이전트 '돈콜미' (2026)](notes/ai-agent/%5BUNREAD%5D%20woowahan-doncallme-error-agent%20(2026).md) · 우아한형제들 기술블로그
 - [스스로 깨어나는 에이전트: CUGA가 듣고, 행동하고, 보고하는 방식 (2026)](notes/ai-agent/%5BUNREAD%5D%20cuga-agents-that-wake-up%20(2026).md) · Hugging Face · IBM Research
 - [데이터 과학자처럼 분석하는 사내 에이전트: Pinterest의 Dash (2026)](notes/ai-agent/%5BUNREAD%5D%20pinterest-data-science-agent-dash%20(2026).md) · Pinterest Engineering
 - [군집은 언제 대화가 도움이 될까: 같은 예산 사다리로 본 멀티에이전트 통신 (2026)](notes/ai-agent/%5BUNREAD%5D%20huggingface-agent-swarms-part-2%20(2026).md) · Hugging Face

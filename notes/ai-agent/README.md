@@ -19,7 +19,7 @@ AI 에이전트·LLM 활용에 관한 글을 모으는 폴더입니다.
 - [[UNREAD] 판단 전에 사실을 찾지 않게: 사내 법무팀을 위한 연결된 지능 (OpenAI 웨비나) (2026)](%5BUNREAD%5D%20openai-connected-intelligence-in-house-legal%20(2026).md)
 - [[UNREAD] 6만 명이 쓰는 AI 세컨드 브레인: PARA 워크스페이스와 마크다운 스킬 (Meta) (2026)](%5BUNREAD%5D%20meta-ai-second-brain%20(2026).md)
 - [[UNREAD] 프롬프트에서 해법까지: 우버 직원들이 AI로 만든 3만 개 앱을 떠받치는 플랫폼 (2026)](%5BUNREAD%5D%20uber-vibe-agent-app-platform%20(2026).md)
-- [[UNREAD] 날 부르지 마세요, 제가 먼저 봤어요: 우아한형제들 주문채널팀의 에러 분석 AI 에이전트 '돈콜미' (2026)](%5BUNREAD%5D%20woowahan-doncallme-error-agent%20(2026).md)
+- [[UNREAD] 날 부르지 마세요, 제가 먼저 봤어요: 우아한형제들 주문접수채널팀의 에러 분석 AI 에이전트 '돈콜미' (2026)](%5BUNREAD%5D%20woowahan-doncallme-error-agent%20(2026).md)
 - [[UNREAD] 스스로 깨어나는 에이전트: CUGA가 듣고, 행동하고, 보고하는 방식 (2026)](%5BUNREAD%5D%20cuga-agents-that-wake-up%20(2026).md)
 - [[UNREAD] 데이터 과학자처럼 분석하는 사내 에이전트: Pinterest의 Dash (2026)](%5BUNREAD%5D%20pinterest-data-science-agent-dash%20(2026).md)
 - [[UNREAD] 군집은 언제 대화가 도움이 될까: 같은 예산 사다리로 본 멀티에이전트 통신 (2026)](%5BUNREAD%5D%20huggingface-agent-swarms-part-2%20(2026).md)
