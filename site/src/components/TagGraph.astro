@@ -3,24 +3,16 @@ import { href, type TagGraph } from '../lib/notes';
 
 interface Props {
   graph: TagGraph;
-  /** `읽은 글` 필터를 켰을 때 쓰는 그래프 — 읽은 글만으로 다시 계산한 노드·엣지·글 목록 */
-  readGraph: TagGraph;
 }
 
-const { graph, readGraph } = Astro.props;
+const { graph } = Astro.props;
 
-const dataset = (source: TagGraph) => ({
-  nodes: source.nodes,
-  edges: source.edges,
-  maxWeight: source.maxWeight,
-  notesByTag: source.notesByTag,
-});
-
-/** 클라이언트가 쓰는 최소 데이터 — 노드(태그·글 수), 엣지(공출현 횟수), 태그별 글 목록. 읽은 글 기준 그래프도 함께 넘긴다. */
-const payload = JSON.stringify({
-  all: dataset(graph),
-  read: dataset(readGraph),
-});
+/**
+ * 클라이언트가 쓰는 최소 데이터 — 노드(태그·전체 글 수·읽은 글 수), 엣지(공출현 횟수·읽은 글 공출현),
+ * 태그별 글 목록(전체/읽은 글). 배치는 전체 글 기준으로 한 번만 하고, `읽은 글` 필터는
+ * 그 좌표를 그대로 둔 채 보이는 노드·엣지와 크기만 바꾼다.
+ */
+const payload = JSON.stringify(graph);
 ---
 
 <section class="section" aria-labelledby="tag-graph-title">
@@ -81,12 +73,16 @@ const payload = JSON.stringify({
   interface NodeInput {
     tag: string;
     count: number;
+    /** 이 태그가 달린 글 중 읽은 글 수 */
+    readCount: number;
   }
 
   interface EdgeInput {
     a: string;
     b: string;
     weight: number;
+    /** 두 태그가 함께 달린 글 중 읽은 글 수 */
+    readWeight: number;
   }
 
   interface NoteInput {
@@ -100,15 +96,12 @@ const payload = JSON.stringify({
   interface Dataset {
     nodes: NodeInput[];
     edges: EdgeInput[];
+    maxCount: number;
+    maxReadCount: number;
     maxWeight: number;
+    maxReadWeight: number;
     notesByTag: Record<string, NoteInput[]>;
-  }
-
-  interface Payload {
-    /** 전체 글 기준 */
-    all: Dataset;
-    /** 읽은 글만 기준 */
-    read: Dataset;
+    readNotesByTag: Record<string, NoteInput[]>;
   }
 
   type Side = 'b' | 't' | 'r' | 'l';
@@ -124,7 +117,14 @@ const payload = JSON.stringify({
   interface PlacedNode extends NodeInput {
     x: number;
     y: number;
+    /** 지금 그리는 반지름 */
     r: number;
+    /** 전체 글 기준 반지름 — 배치도 이 값으로 한다 */
+    rAll: number;
+    /** 읽은 글 기준 반지름 */
+    rRead: number;
+    /** 라벨을 띄울 기준 반지름 — 두 모드에서 같은 값이라 라벨이 움직이지 않는다 */
+    labelR: number;
     /** 측정한 라벨 폭·높이 */
     w: number;
     h: number;
@@ -169,24 +169,41 @@ const payload = JSON.stringify({
     const filterBtn = root.querySelector<HTMLButtonElement>('[data-tag-filter="read"]');
     const searchBase = root.dataset.searchBase ?? '';
 
-    const emptyDataset: Dataset = { nodes: [], edges: [], maxWeight: 1, notesByTag: {} };
-    const payload: Payload = (() => {
+    const emptyDataset: Dataset = {
+      nodes: [],
+      edges: [],
+      maxCount: 1,
+      maxReadCount: 0,
+      maxWeight: 1,
+      maxReadWeight: 0,
+      notesByTag: {},
+      readNotesByTag: {},
+    };
+    const data: Dataset = (() => {
       try {
-        const parsed = JSON.parse(dataEl?.textContent || '{}');
-        return { all: parsed.all ?? emptyDataset, read: parsed.read ?? emptyDataset };
+        const parsed = JSON.parse(dataEl?.textContent || '{}') as Partial<Dataset>;
+        return {
+          nodes: parsed.nodes ?? [],
+          edges: parsed.edges ?? [],
+          maxCount: parsed.maxCount ?? 1,
+          maxReadCount: parsed.maxReadCount ?? 0,
+          maxWeight: parsed.maxWeight ?? 1,
+          maxReadWeight: parsed.maxReadWeight ?? 0,
+          notesByTag: parsed.notesByTag ?? {},
+          readNotesByTag: parsed.readNotesByTag ?? {},
+        };
       } catch {
-        return { all: emptyDataset, read: emptyDataset };
+        return emptyDataset;
       }
     })();
 
-    /** 지금 그리는 데이터 — 필터를 끄면 전체, 켜면 읽은 글 기준 */
+    /** 지금 모드 — `all`은 전체 글, `read`는 읽은 글이 있는 노드만 같은 자리에 골드로. */
     let mode: 'all' | 'read' = 'all';
-    let data: Dataset = payload.all;
-    let maxWeight = Math.max(1, data.maxWeight);
 
     let width = 0;
     let height = 0;
     let svg: SVGSVGElement | null = null;
+    let emptyEl: HTMLElement | null = null;
     let viewport: SVGGElement | null = null;
     let nodes: PlacedNode[] = [];
     let edges: PlacedEdge[] = [];
@@ -211,7 +228,7 @@ const payload = JSON.stringify({
 
     const rectOf = (node: PlacedNode): Box => {
       const { x, y, w, h, side } = node;
-      const r = node.r + node.extra;
+      const r = node.labelR + node.extra;
       if (side === 'b') return { x0: x - w / 2, y0: y + r + LABEL_PAD, x1: x + w / 2, y1: y + r + LABEL_PAD + h };
       if (side === 't') return { x0: x - w / 2, y0: y - r - LABEL_PAD - h, x1: x + w / 2, y1: y - r - LABEL_PAD };
       if (side === 'r') return { x0: x + r + LABEL_PAD, y0: y - h / 2, x1: x + r + LABEL_PAD + w, y1: y + h / 2 };
@@ -246,7 +263,7 @@ const payload = JSON.stringify({
      * 1) 황금각 나선(난수 없음)으로 시작 좌표를 잡고
      * 2) 힘 기반 배치로 태그 사이 관계를 반영한 뒤
      * 3) 라벨을 노드 둘레의 빈자리에 하나씩 놓고, 자리가 모자라면 노드를 조금씩 밀어낸다.
-     * 같은 데이터면 언제 열어도 같은 그림이 나온다.
+     * 같은 데이터면 언제 열어도 같은 그림이 나온다. 배치는 전체 글 기준으로 한 번만 한다.
      */
     const place = (list: PlacedNode[], edgeList: PlacedEdge[], w: number, h: number) => {
       const n = list.length;
@@ -257,6 +274,8 @@ const payload = JSON.stringify({
       const spread = Math.min(w, h) * 0.35;
       const ideal = Math.sqrt((w * h) / n) * 0.85;
       const index = new Map(list.map((node, i) => [node.tag, i]));
+      // 엣지 당기는 힘은 전체 글 기준 공출현 횟수로 센다 — 배치는 전체 글 기준 한 번뿐이다.
+      const maxEdgeWeight = Math.max(1, ...edgeList.map((edge) => edge.weight));
 
       /* ------------------------ 1) 초기 좌표와 힘 배치 ------------------------ */
 
@@ -311,7 +330,7 @@ const payload = JSON.stringify({
             const vx = a.x - b.x;
             const vy = a.y - b.y;
             const d = Math.hypot(vx, vy) || 0.01;
-            const pull = 0.3 + 0.7 * Math.sqrt(edge.weight / maxWeight);
+            const pull = 0.3 + 0.7 * Math.sqrt(edge.weight / maxEdgeWeight);
             const force = ((d * d) / ideal) * pull * 0.45;
             const ux = vx / d;
             const uy = vy / d;
@@ -612,9 +631,10 @@ const payload = JSON.stringify({
     /* --------------------------------- 렌더 --------------------------------- */
 
     // 라벨은 노드 그룹 안에 있으므로 노드 중심 기준 상대 좌표로 놓는다.
+    // 기준 반지름은 두 모드에서 같은 labelR 이라 필터를 켜고 꺼도 라벨은 1px도 움직이지 않는다.
     const applyText = (node: PlacedNode) => {
-      const { r, h, side, label } = node;
-      const rr = r + node.extra;
+      const { labelR, h, side, label } = node;
+      const rr = labelR + node.extra;
       if (side === 'b') {
         label.setAttribute('x', '0');
         label.setAttribute('y', String(rr + LABEL_PAD + h / 2));
@@ -647,6 +667,52 @@ const payload = JSON.stringify({
       edge.el.setAttribute('y2', by.toFixed(1));
     };
 
+    /* ------------------------------ 모드(전체·읽은 글) ------------------------------ */
+
+    /**
+     * 좌표는 build()에서 정한 그대로 두고, 보이는 노드·엣지와 반지름·굵기만 바꾼다.
+     * 읽은 글이 0편인 노드는 숨기고, 남은 노드의 translate 값은 건드리지 않는다.
+     */
+    const applyMode = () => {
+      const read = mode === 'read';
+      const maxValue = Math.max(1, read ? data.maxReadCount : data.maxCount);
+      const maxEdge = Math.max(1, read ? data.maxReadWeight : data.maxWeight);
+
+      let visible = 0;
+      for (const node of nodes) {
+        const value = read ? node.readCount : node.count;
+        const show = value > 0;
+        if (show) visible += 1;
+
+        node.r = read ? node.rRead : node.rAll;
+        node.el.style.display = show ? '' : 'none';
+        node.el.setAttribute('aria-hidden', show ? 'false' : 'true');
+        node.dot.setAttribute('r', node.r.toFixed(2));
+        // 읽은 글이 적은 태그는 옅게 — 두 모드 모두 같은 식으로 진하기를 정한다.
+        node.dot.setAttribute(
+          'fill-opacity',
+          (0.45 + 0.5 * Math.sqrt(Math.min(1, value / maxValue))).toFixed(2),
+        );
+        node.el.setAttribute(
+          'aria-label',
+          read ? `${node.tag}, 읽은 글 ${value}편` : `${node.tag}, ${value}편`,
+        );
+      }
+
+      for (const edge of edges) {
+        const weight = read ? edge.readWeight : edge.weight;
+        const show = weight > 0;
+        const ratio = Math.sqrt(Math.max(0, Math.min(1, weight / maxEdge)));
+        edge.el.style.display = show ? '' : 'none';
+        edge.el.style.setProperty('--w', (0.16 + 0.5 * ratio).toFixed(3));
+        edge.el.setAttribute('stroke-width', (0.8 + 1.7 * ratio).toFixed(2));
+        if (show) applyEdge(edge);
+      }
+
+      if (emptyEl) emptyEl.hidden = data.nodes.length > 0 && (!read || visible > 0);
+      if (svg) svg.style.display = read && visible === 0 ? 'none' : '';
+    };
+
     const applySelection = () => {
       if (!svg) return;
       svg.classList.toggle('has-selection', selected !== null);
@@ -659,6 +725,7 @@ const payload = JSON.stringify({
         }
       }
 
+      const read = mode === 'read';
       for (const node of nodes) {
         const isSelf = node.tag === selected;
         const isNeighbor = neighbors.has(node.tag);
@@ -669,7 +736,8 @@ const payload = JSON.stringify({
       }
 
       for (const edge of edges) {
-        const active = selected !== null && (edge.a === selected || edge.b === selected);
+        const weight = read ? edge.readWeight : edge.weight;
+        const active = selected !== null && weight > 0 && (edge.a === selected || edge.b === selected);
         edge.el.classList.toggle('is-active', active);
         edge.el.classList.toggle('is-dim', selected !== null && !active);
       }
@@ -724,7 +792,8 @@ const payload = JSON.stringify({
 
     const renderNotes = (tag: string | null) => {
       if (!notesEl) return;
-      const list = tag ? data.notesByTag?.[tag] ?? [] : [];
+      const source = mode === 'read' ? data.readNotesByTag : data.notesByTag;
+      const list = tag ? source?.[tag] ?? [] : [];
 
       if (!tag || list.length === 0) {
         notesEl.hidden = true;
@@ -735,6 +804,23 @@ const payload = JSON.stringify({
       // 최대 5편만 보여 주고, 남은 글은 요약 바의 '더보기 →'로 검색에서 본다.
       notesEl.replaceChildren(...list.slice(0, NOTE_LIMIT).map(noteItem));
       notesEl.hidden = false;
+    };
+
+    /** 선택 바의 태그 이름·편수·더보기 링크를 지금 모드에 맞춘다. */
+    const updateBar = () => {
+      if (!bar || !tagEl || !countEl || !linkEl) return;
+      const current = nodes.find((entry) => entry.tag === selected);
+      const count = current ? (mode === 'read' ? current.readCount : current.count) : 0;
+      if (!current || count === 0) {
+        bar.hidden = true;
+        return;
+      }
+      tagEl.textContent = current.tag;
+      countEl.textContent = `${count}편`;
+      const base = `${searchBase}?tags=${encodeURIComponent(current.tag)}`;
+      // 필터가 켜져 있으면 검색도 읽은 글만 보여 준다.
+      linkEl.href = mode === 'read' ? `${base}&status=read` : base;
+      bar.hidden = false;
     };
 
     /** 선택 바가 화면 밖에 있으면 보이는 자리까지 조금만 스크롤한다. */
@@ -751,21 +837,7 @@ const payload = JSON.stringify({
       const changed = tag !== selected;
       selected = tag;
       applySelection();
-
-      if (bar && tagEl && countEl && linkEl) {
-        const current = nodes.find((entry) => entry.tag === tag);
-        if (!current) {
-          bar.hidden = true;
-        } else {
-          tagEl.textContent = current.tag;
-          countEl.textContent = `${current.count}편`;
-          const base = `${searchBase}?tags=${encodeURIComponent(current.tag)}`;
-          // 필터가 켜져 있으면 검색도 읽은 글만 보여 준다.
-          linkEl.href = mode === 'read' ? `${base}&status=read` : base;
-          bar.hidden = false;
-        }
-      }
-
+      updateBar();
       renderNotes(tag);
       if (changed && tag) revealPanel();
     };
@@ -830,22 +902,23 @@ const payload = JSON.stringify({
     /* ------------------------------- 읽은 글 필터 ------------------------------- */
 
     /**
-     * 필터를 바꾸면 노드(태그·글 수)·엣지(공출현)·글 목록을 그 기준으로 다시 그린다.
-     * 읽은 글이 없어진 태그는 노드에서 빠지고, 확대 상태는 초기화한다.
+     * 필터를 바꿔도 배치는 다시 하지 않는다. 노드 좌표는 전체 글 기준으로 계산한 그대로 두고
+     * 보이는 노드·엣지와 크기만 바꾸므로, 켜고 끌 때 남는 노드가 움직이지 않는다.
      */
     const setMode = (next: 'all' | 'read') => {
       if (mode === next) return;
       mode = next;
-      data = payload[mode];
+      root.classList.toggle('is-read', mode === 'read');
       filterBtn?.setAttribute('aria-pressed', mode === 'read' ? 'true' : 'false');
-      selected = null;
-      if (bar) bar.hidden = true;
-      if (notesEl) {
-        notesEl.hidden = true;
-        notesEl.replaceChildren();
-      }
-      resetView();
-      build();
+
+      // 새 모드에서 사라지는 태그를 골라 두었다면 선택을 푼다.
+      const current = nodes.find((node) => node.tag === selected);
+      if (current && mode === 'read' && current.readCount === 0) selected = null;
+
+      applyMode();
+      applySelection();
+      updateBar();
+      renderNotes(selected);
     };
 
     filterBtn?.addEventListener('click', () => setMode(mode === 'read' ? 'all' : 'read'));
@@ -1038,11 +1111,10 @@ const payload = JSON.stringify({
       const narrow = width < 520;
       height = narrow ? 430 : 520;
 
-      maxWeight = Math.max(1, data.maxWeight);
-
       canvas.replaceChildren();
+      emptyEl = null;
 
-      // 읽은 글이 하나도 없으면 그림 대신 한 줄로 알린다.
+      // 글이 하나도 없으면 그림 대신 한 줄로 알린다.
       if (!data.nodes.length) {
         nodes = [];
         edges = [];
@@ -1050,13 +1122,15 @@ const payload = JSON.stringify({
         viewport = null;
         const empty = document.createElement('p');
         empty.className = 'tag-graph__empty';
-        empty.textContent =
-          mode === 'read' ? '아직 읽은 글이 없어요.' : '아직 태그가 달린 글이 없어요.';
+        empty.textContent = '아직 태그가 달린 글이 없어요.';
         canvas.append(empty);
+        emptyEl = empty;
         return;
       }
 
-      const maxCount = data.nodes.reduce((max, node) => Math.max(max, node.count), 1);
+      const maxCount = Math.max(1, data.maxCount);
+      const maxReadCount = Math.max(1, data.maxReadCount);
+      const maxWeight = Math.max(1, data.maxWeight);
       const fontSize = narrow ? 9.5 : 10.5;
 
       svg = make('svg', {
@@ -1085,7 +1159,10 @@ const payload = JSON.stringify({
 
       const placed = new Map<string, PlacedNode>();
       nodes = ordered.map((input) => {
-        const r = 4 + 8 * Math.pow(input.count / maxCount, 0.6);
+        // 전체 글 기준 반지름 — 배치가 이 값으로 이뤄지므로 두 모드의 좌표가 같다.
+        const rAll = 4 + 8 * Math.pow(input.count / maxCount, 0.6);
+        // 읽은 글 기준 반지름 — 읽은 비율이 높은 태그는 전체 때보다 조금 커질 수 있다.
+        const rRead = input.readCount > 0 ? 4 + 8 * Math.pow(input.readCount / maxReadCount, 0.6) : rAll;
         const group = make('g', {
           class: 'tag-graph__node',
           tabindex: 0,
@@ -1096,13 +1173,13 @@ const payload = JSON.stringify({
         });
         const halo = make('circle', {
           class: 'tag-graph__halo',
-          r: Math.max(r + 8, 14),
+          r: Math.max(rAll + 8, 14),
           cx: 0,
           cy: 0,
         });
         const dot = make('circle', {
           class: 'tag-graph__dot',
-          r,
+          r: rAll,
           cx: 0,
           cy: 0,
           'fill-opacity': (0.45 + 0.5 * Math.pow(input.count / maxCount, 0.5)).toFixed(2),
@@ -1119,9 +1196,13 @@ const payload = JSON.stringify({
         const node: PlacedNode = {
           tag: input.tag,
           count: input.count,
+          readCount: input.readCount,
           x: 0,
           y: 0,
-          r,
+          r: rAll,
+          rAll,
+          rRead,
+          labelR: Math.max(rAll, rRead),
           w: 40,
           h: fontSize * 1.32,
           side: 'b',
@@ -1157,14 +1238,22 @@ const payload = JSON.stringify({
         })
         .filter((edge): edge is PlacedEdge => edge !== null);
 
+      // 배치는 전체 글 기준으로 한 번만 — 필터를 켜고 꺼도 좌표가 그대로다.
       place(nodes, edges, width, height);
 
       for (const node of nodes) {
         node.el.setAttribute('transform', `translate(${node.x.toFixed(1)} ${node.y.toFixed(1)})`);
         applyText(node);
       }
-      for (const edge of edges) applyEdge(edge);
 
+      const empty = document.createElement('p');
+      empty.className = 'tag-graph__empty';
+      empty.textContent = '아직 읽은 글이 없어요.';
+      empty.hidden = true;
+      canvas.append(empty);
+      emptyEl = empty;
+
+      applyMode();
       applyView();
       applySelection();
     };
@@ -1184,6 +1273,7 @@ const payload = JSON.stringify({
       observer.observe(canvas);
     }
 
+    root.classList.toggle('is-read', mode === 'read');
     build();
 
     // 웹폰트가 늦게 붙으면 라벨 폭이 달라지므로 한 번 더 잰다.

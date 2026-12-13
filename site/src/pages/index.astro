@@ -35,8 +35,6 @@ const calendar = readCalendar(notes);
 const calendarDays = calendar.weeks.flatMap((week) => week.days);
 
 const graph = tagGraph(notes);
-// `읽은 글` 필터용 — 읽은 글만 남겨 노드·엣지·글 목록을 다시 계산한다.
-const readGraph = tagGraph(notes.filter((note) => note.isRead));
 ---
 
 <BaseLayout>
@@ -94,8 +92,6 @@ const readGraph = tagGraph(notes.filter((note) => note.isRead));
   <FoldSection id="recent" title="읽은 글" count={summary.read} moreHref={searchHref({ status: 'read' })}>
     <NoteList notes={recentRead} showCategory emptyTitle="읽은 글 없음" />
   </FoldSection>
-
-  <TagGraph graph={graph} readGraph={readGraph} />
 
   <section class="section" aria-labelledby="calendar-title">
     <div class="section__head">
@@ -169,6 +165,8 @@ const readGraph = tagGraph(notes.filter((note) => note.isRead));
       </div>
     </div>
   </section>
+
+  <TagGraph graph={graph} />
 </BaseLayout>
 
 <script>

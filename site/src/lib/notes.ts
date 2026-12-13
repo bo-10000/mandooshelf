@@ -345,6 +345,8 @@ export interface TagGraphNode {
   tag: string;
   /** 이 태그가 달린 글 수 */
   count: number;
+  /** 이 태그가 달린 글 중 읽은 글 수 — `읽은 글` 필터의 크기 기준 */
+  readCount: number;
 }
 
 export interface TagGraphEdge {
@@ -352,6 +354,8 @@ export interface TagGraphEdge {
   b: string;
   /** 두 태그가 함께 달린 글 수 (공출현) */
   weight: number;
+  /** 두 태그가 함께 달린 글 중 읽은 글 수 — `읽은 글` 필터의 굵기 기준 */
+  readWeight: number;
 }
 
 /** 그래프에서 태그를 골랐을 때 아래에 보여 줄 글 한 줄 */
@@ -368,44 +372,57 @@ export interface TagGraph {
   nodes: TagGraphNode[];
   edges: TagGraphEdge[];
   maxCount: number;
+  maxReadCount: number;
   maxWeight: number;
+  maxReadWeight: number;
   /** 태그별 글 목록 — 안 읽은 글 먼저, 같은 상태면 최근 발행순 */
   notesByTag: Record<string, TagGraphNote[]>;
+  /** 태그별 읽은 글 목록 — `읽은 글` 필터에서 쓴다 */
+  readNotesByTag: Record<string, TagGraphNote[]>;
 }
 
 /**
  * 홈 하단 태그 관계 그래프용 데이터.
  * 노드는 글에 쓰인 고유 태그(글 수 = 크기), 엣지는 같은 글에 함께 달린 태그 쌍(공출현 글 수 = 굵기)이다.
+ * 읽은 글 수·읽은 글 공출현도 함께 세어 두고, `읽은 글` 필터는 전체 글 기준 배치 위에서
+ * 보이는 노드와 크기·굵기만 바꾼다(좌표를 다시 계산하지 않는다).
  * 태그를 고르면 아래에 그 태그가 달린 글이 뜨도록 글 목록도 함께 넘긴다.
  * 글을 추가·수정하면 빌드할 때마다 자동으로 다시 계산된다.
  */
 export function tagGraph(notes: Note[]): TagGraph {
   const byTag = new Map<string, number>();
+  const readByTag = new Map<string, number>();
   const pairs = new Map<string, number>();
+  const readPairs = new Map<string, number>();
   const notesByTag = new Map<string, TagGraphNote[]>();
+  const readNotesByTag = new Map<string, TagGraphNote[]>();
 
   for (const note of notes) {
     // 한 글 안에서 같은 태그가 두 번 적혀도 한 번만 센다.
     const tags = [...new Set(note.tags)];
-    for (const tag of tags) byTag.set(tag, (byTag.get(tag) ?? 0) + 1);
+    for (const tag of tags) {
+      byTag.set(tag, (byTag.get(tag) ?? 0) + 1);
+      if (note.isRead) readByTag.set(tag, (readByTag.get(tag) ?? 0) + 1);
+    }
 
     const sorted = [...tags].sort((a, b) => a.localeCompare(b, 'en'));
     for (let i = 0; i < sorted.length; i += 1) {
       for (let j = i + 1; j < sorted.length; j += 1) {
         const key = `${sorted[i]}\u0000${sorted[j]}`;
         pairs.set(key, (pairs.get(key) ?? 0) + 1);
+        if (note.isRead) readPairs.set(key, (readPairs.get(key) ?? 0) + 1);
       }
     }
   }
 
   const nodes = [...byTag.entries()]
-    .map(([tag, count]) => ({ tag, count }))
+    .map(([tag, count]) => ({ tag, count, readCount: readByTag.get(tag) ?? 0 }))
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'en'));
 
   const edges = [...pairs.entries()]
     .map(([key, weight]) => {
       const [a, b] = key.split('\u0000') as [string, string];
-      return { a, b, weight };
+      return { a, b, weight, readWeight: readPairs.get(key) ?? 0 };
     })
     .sort((x, y) => y.weight - x.weight || x.a.localeCompare(y.a, 'en'));
 
@@ -419,16 +436,22 @@ export function tagGraph(notes: Note[]): TagGraph {
   });
 
   for (const note of byReading) {
+    const entry: TagGraphNote = {
+      title: note.title,
+      href: note.href,
+      categoryTitle: note.categoryTitle,
+      source: note.source,
+      isRead: note.isRead,
+    };
     for (const tag of new Set(note.tags)) {
       const list = notesByTag.get(tag) ?? [];
-      list.push({
-        title: note.title,
-        href: note.href,
-        categoryTitle: note.categoryTitle,
-        source: note.source,
-        isRead: note.isRead,
-      });
+      list.push(entry);
       notesByTag.set(tag, list);
+      if (note.isRead) {
+        const readList = readNotesByTag.get(tag) ?? [];
+        readList.push(entry);
+        readNotesByTag.set(tag, readList);
+      }
     }
   }
 
@@ -436,8 +459,11 @@ export function tagGraph(notes: Note[]): TagGraph {
     nodes,
     edges,
     maxCount: nodes.reduce((max, node) => Math.max(max, node.count), 1),
+    maxReadCount: nodes.reduce((max, node) => Math.max(max, node.readCount), 0),
     maxWeight: edges.reduce((max, edge) => Math.max(max, edge.weight), 1),
+    maxReadWeight: edges.reduce((max, edge) => Math.max(max, edge.readWeight), 0),
     notesByTag: Object.fromEntries(notesByTag),
+    readNotesByTag: Object.fromEntries(readNotesByTag),
   };
 }
 

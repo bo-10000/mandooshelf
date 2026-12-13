@@ -24,6 +24,11 @@
   --mandoo-1: #efe4d3;
   --mandoo-2: #e9cfaa;
   --mandoo-3: #d5a05f;
+  /* 태그 그래프 `읽은 글` 모드 — 만두키우기 잔디와 같은 따뜻한 만두 노란색 */
+  --mandoo-accent: #d99b26;
+  --mandoo-accent-ink: #8f6208;
+  --mandoo-accent-soft: #fbf1da;
+  --mandoo-accent-line: #e0bd7c;
   --shadow: 0 1px 2px rgba(18, 18, 24, 0.04), 0 6px 20px -12px rgba(18, 18, 24, 0.18);
   --shadow-lift: 0 2px 4px rgba(18, 18, 24, 0.05), 0 14px 28px -16px rgba(18, 18, 24, 0.24);
   --radius: 14px;
@@ -68,6 +73,10 @@ html.dark {
   --mandoo-1: #262320;
   --mandoo-2: #352b1c;
   --mandoo-3: #523d1e;
+  --mandoo-accent: #e8a838;
+  --mandoo-accent-ink: #f2c66d;
+  --mandoo-accent-soft: #2a2113;
+  --mandoo-accent-line: #6b5122;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -16px rgba(0, 0, 0, 0.8);
   --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.45), 0 18px 32px -18px rgba(0, 0, 0, 0.9);
 }
@@ -816,9 +825,15 @@ p {
 }
 
 .tag-graph__filter[aria-pressed='true'] {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--mandoo-accent-ink);
+  border-color: var(--mandoo-accent-line);
+  background: var(--mandoo-accent-soft);
+}
+
+.tag-graph__filter[aria-pressed='true']:hover {
+  color: var(--mandoo-accent-ink);
+  border-color: var(--mandoo-accent);
+  background: color-mix(in srgb, var(--mandoo-accent) 18%, transparent);
 }
 
 .tag-graph__filter:focus-visible {
@@ -944,6 +959,48 @@ p {
 
 .tag-graph__node.is-dim {
   opacity: 0.2;
+}
+
+/* ------------------- `읽은 글` 모드 — 만두 노란색 ------------------- */
+
+/* 노드 채움색과 엣지를 만두키우기 잔디와 같은 골드/앰버 톤으로 바꾼다. */
+.tag-graph.is-read .tag-graph__dot {
+  fill: var(--mandoo-accent);
+}
+
+.tag-graph.is-read .tag-graph__edge {
+  stroke: var(--mandoo-accent);
+}
+
+.tag-graph.is-read .tag-graph__edge.is-active {
+  stroke: var(--mandoo-accent);
+  stroke-opacity: 0.62;
+}
+
+.tag-graph.is-read .tag-graph__node.is-neighbor .tag-graph__label {
+  fill: var(--mandoo-accent-ink);
+}
+
+.tag-graph.is-read .tag-graph__node.is-selected .tag-graph__label {
+  fill: var(--mandoo-accent-ink);
+}
+
+.tag-graph.is-read .tag-graph__node:focus-visible .tag-graph__dot {
+  stroke: var(--mandoo-accent-ink);
+}
+
+.tag-graph.is-read .tag-graph__filter:focus-visible,
+.tag-graph.is-read .tag-graph__tool:focus-visible {
+  outline-color: var(--mandoo-accent);
+}
+
+.tag-graph.is-read .tag-graph__tag {
+  color: var(--mandoo-accent-ink);
+}
+
+.tag-graph.is-read .tag-graph__note-link:hover .tag-graph__note-title,
+.tag-graph.is-read .tag-graph__link:hover {
+  color: var(--mandoo-accent-ink);
 }
 
 .tag-graph__bar {
