@@ -107,7 +107,7 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
             category: 'knowledge',
             slug: 'silicon2-domain-knowledge-mcp-gateway-2026',
             label: '실리콘투 도메인 지식 MCP 게이트웨이',
-            point: '`BGE-M3` + `pgvector` + `FTS5` 하이브리드가 사내 표준이 된 과정',
+            point: '권한을 검색 전에 막는 Cedar 정책과 원본 5,420청크 하이브리드 색인',
           },
           {
             category: 'knowledge',
