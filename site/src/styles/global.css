@@ -772,12 +772,66 @@ p {
   cursor: grabbing;
 }
 
-/* 우상단 확대·축소·원래 크기 — 작고 담백하게 */
+/* 우상단 읽은 글 필터 + 확대·축소·원래 크기 — 작고 담백하게, 한 줄에 */
 .tag-graph__tools {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 5px;
   margin-bottom: var(--space-2);
+}
+
+.tag-graph__zoom {
+  display: flex;
+  gap: 5px;
+  flex: none;
+}
+
+/* 읽은 글 토글 — 확대·축소 버튼 왼쪽에 나란히 */
+.tag-graph__filter {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 29px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--fg-1);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.tag-graph__filter:hover {
+  color: var(--fg);
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+.tag-graph__filter[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.tag-graph__filter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tag-graph__empty {
+  margin: 0;
+  padding: var(--space-5) 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .tag-graph__tool {
