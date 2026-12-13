@@ -4,7 +4,8 @@ published_at: "2026-07-15"
 source: "Cerebras"
 url: "https://www.cerebras.ai/blog/how-we-built-our-knowledge-base"
 tags: [rag, retrieval, knowledge-management, mcp]
-status: unread
+status: read
+read_at: "2026-12-13"
 ---
 
 ## 한 줄 요약
