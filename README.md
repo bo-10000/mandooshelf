@@ -21,11 +21,11 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 ## 📂 카테고리
 
 - [**recommendation**](notes/recommendation/) · 추천 시스템·개인화·랭킹·파운데이션 모델 (읽음 4 / 전체 8)
-- [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용 (읽음 3 / 전체 13)
+- [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용 (읽음 3 / 전체 12)
 - [**knowledge**](notes/knowledge/) · 팀 위키·지식베이스(Knowledge DB)·온톨로지·GraphRAG 구축 사례 (읽음 6 / 전체 19)
-- [**engineering**](notes/engineering/) · 로그·데이터 수집·개발 도구·플랫폼 (읽음 4 / 전체 6)
+- [**engineering**](notes/engineering/) · 로그·데이터 수집·개발 도구·플랫폼 (읽음 3 / 전체 5)
 - [**ui-ux**](notes/ui-ux/) · 화면·인터랙션·사용자 경험 설계 (읽음 0 / 전체 2)
-- [**industry**](notes/industry/) · 조직의 AI 전환(AX)·AI 산업·인프라 동향 (읽음 0 / 전체 3)
+- [**industry**](notes/industry/) · 조직의 AI 전환(AX)·AI 산업·인프라 동향 (읽음 1 / 전체 5)
 - [**etc**](notes/etc/) · 추천·에이전트로 묶기 애매한 글 (읽음 3 / 전체 3)
 
 ## 📌 안 읽은 글 (34)
@@ -34,7 +34,7 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 - [토스페이먼츠는 왜, 어떻게 AI 에이전트용 개발자 문서를 만들었나 (MCP·llms.txt·Quick Reference) (2025)](notes/ai-agent/%5BUNREAD%5D%20tosspayments-mcp-agent-docs%20(2025).md) · 토스페이먼츠
 - [켜져만 있던 린트가 다시 일하게 되기까지: ESLint에서 oxlint로 (2026)](notes/engineering/%5BUNREAD%5D%20woowahan-eslint-to-oxlint%20(2026).md) · 우아한형제들 기술블로그
 - [고친 화면을 에이전트가 직접 눌러 본다: 당근 Slipper로 모바일 앱 디버깅·테스트하기 (2026)](notes/ai-agent/%5BUNREAD%5D%20daangn-slipper-agent-mobile-testing%20(2026).md) · 당근 테크
-- [판단 전에 사실을 찾지 않게: 사내 법무팀을 위한 연결된 지능 (OpenAI 웨비나) (2026)](notes/ai-agent/%5BUNREAD%5D%20openai-connected-intelligence-in-house-legal%20(2026).md) · OpenAI for Business
+- [판단 전에 사실을 찾지 않게: 사내 법무팀을 위한 연결된 지능 (OpenAI 웨비나) (2026)](notes/industry/%5BUNREAD%5D%20openai-connected-intelligence-in-house-legal%20(2026).md) · OpenAI for Business
 - [목적마다, 상품마다 늘던 모델을 하나로: 금융 도메인에 멀티태스크 학습 적용하기 (2026)](notes/recommendation/%5BUNREAD%5D%20toss-multi-task-learning-finance%20(2026).md) · TOSS Tech
 - [Foundation Model for Personalized Recommendation (2025)](notes/recommendation/%5BUNREAD%5D%20netflix-foundation-model-personalized-recommendation%20(2025).md) · Netflix TechBlog
 - [PinFM: Foundation Model for User Activity Sequences (2025)](notes/recommendation/%5BUNREAD%5D%20pinterest-pinfm-user-activity-sequence-foundation-model%20(2025).md) · Pinterest · arXiv 2507.12704
