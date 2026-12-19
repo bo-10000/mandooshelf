@@ -69,12 +69,6 @@ const { notes, showCategory = false, emptyTitle = '글이 없어요' } = Astro.p
             {note.source && <span>{note.source}</span>}
             {note.source && note.published && <span class="dot" aria-hidden="true" />}
             {note.published && <span>{note.published.label}</span>}
-            {note.added && (
-              <>
-                <span class="dot" aria-hidden="true" />
-                <span>추가 {note.added.label}</span>
-              </>
-            )}
             {note.isRead && note.readAt && (
               <>
                 <span class="dot" aria-hidden="true" />
