@@ -139,76 +139,16 @@ components:
 
 - hover, active, pressed 같은 상태는 관련 있는 이름으로 별도 항목을 만든다.
 - Components 산문에서는 `@components/button.html` 같은 인라인 코드로 외부 파일을 가리킬 수 있다. HTML 템플릿이나 JSX 컴포넌트 소스를 그때그때 읽으라는 뜻이다.
+- 명세에 없는 사용자 정의 섹션이나 토큰도 삭제하지 않고 그대로 보존한다(중복 키·중복 제목만 오류 처리).
 
-## 모르는 내용을 만났을 때
+## CLI와 내보내기 활용
 
-- 명세는 소비자(에이전트나 도구)가 예외를 어떻게 다룰지까지 정해 둔다.
-- 모르는 섹션 제목은 지우지 말고 그대로 둔다.
-- 모르는 이름의 색·타이포·모션 토큰도 값이 유효하면 받아들인다.
-- 그룹으로 묶인 토큰은 점으로 이은 경로로 펼친다.
-- 평면 이름과 그룹 이름이 같은 경로에서 부딪히면 오류로 보고 충돌하는 토큰을 거부한다.
-- 모르는 컴포넌트 속성은 경고를 남기고 받아들인다.
-- 산문의 외부 `@` 참조는 보존하고, 필요할 때 그 파일을 읽어 해석한다.
-- 지원하지 않는 파일 형식의 fragment는 무시하고 파일 전체를 쓴다. 깨진 참조로 보지 않는다.
-- 섹션 제목이 중복되거나 최상위 YAML 키가 중복되면 오류로 보고 파일을 거부한다.
+`npx @google/design.md` CLI로 파일을 검증하거나 다른 도구 포맷으로 바로 변환할 수 있다.
 
-## CLI 네 가지
-
-- 모든 명령은 파일 경로 대신 `-`를 주면 표준 입력을 읽는다. 출력 기본값은 JSON이다.
-
-### lint
-
-- 구조가 명세에 맞는지 검사한다. 깨진 토큰 참조, WCAG 대비 미달, 구조적 문제를 JSON으로 돌려준다.
-- `npx @google/design.md lint DESIGN.md`
-- 오류가 있으면 종료 코드 1, 없으면 0이다.
-- 출력 예시는 컴포넌트 `button-primary`의 글자색과 배경색 대비가 15.42:1로 WCAG AA를 통과한다는 info 한 건과, errors 0 / warnings 1 / infos 1 요약이다.
-
-### diff
-
-- 두 버전을 비교해 토큰이 추가·삭제·수정된 것과 findings의 변화, regression 여부를 알려 준다.
-- 예시 출력은 `colors`에 `accent`가 추가되고 `tertiary`가 수정됐으며, 오류·경고 수는 그대로라 `regression: false`라는 식이다.
-- 뒤 파일에서 오류나 경고가 늘면 종료 코드 1이다. 리뷰 게이트로 쓰라는 뜻이다.
-
-### export
-
-- 토큰을 다른 형식으로 내보낸다.
-- `json-tailwind`는 Tailwind v3의 `theme.extend` 설정 객체를 만든다.
-- `css-tailwind`는 Tailwind v4의 `@theme { ... }` 블록을 CSS 변수와 함께 만든다.
-- `tailwind`는 `json-tailwind`의 별칭이다.
-- `dtcg`는 W3C Design Tokens Format Module 형식이다.
-- 내보내기는 성공하면 0, 형식 이름이 틀리거나 내보내기 오류면 1, 입력 파일을 못 읽으면 2를 돌려준다.
-
-### spec
-
-- 형식 명세 자체를 마크다운이나 JSON으로 출력한다. 에이전트 프롬프트에 명세를 넣고 싶을 때 쓴다.
-- `--rules`를 붙이면 lint 규칙 표를 덧붙이고, `--rules-only`는 규칙 표만 출력한다.
-
-### Windows에서 생기는 함정
-
-- 실행 파일 이름이 `design.md`라서, 윈도우에서는 `.md` 확장자가 마크다운 파일 연결과 부딪힌다. 출력이 없거나 편집기가 열릴 수 있다.
-- 이때는 점이 없는 별칭을 쓴다. `npx -p @google/design.md designmd lint DESIGN.md`
-- `ENOVERSIONS` 오류는 대개 npm이 공개 레지스트리를 보지 못하는 설정 문제다. `.npmrc`의 `registry`, 사내 미러, `@google` 스코프 설정을 확인한다.
-
-## lint가 보는 11가지 규칙
-
-- `broken-ref` (오류): 풀리지 않는 토큰 참조, 모르는 컴포넌트 하위 토큰, 깨졌거나 범위를 벗어난 외부 `@` 참조.
-- `missing-primary` (경고): 색은 정의했는데 `primary`가 없다. 에이전트가 임의로 하나 만든다.
-- `contrast-ratio` (경고): 컴포넌트의 배경·글자 쌍이 WCAG AA 기준 4.5:1에 못 미친다.
-- `orphaned-tokens` (경고): 색 토큰을 정의했지만 어떤 컴포넌트도 참조하지 않는다.
-- `token-summary` (정보): 섹션별 토큰 개수를 요약한다.
-- `missing-sections` (정보): 다른 토큰이 있는데 spacing이나 rounded 섹션이 없다.
-- `missing-typography` (경고): 색은 있는데 타이포 토큰이 없다. 에이전트가 기본 폰트를 쓴다.
-- `section-order` (경고): 섹션이 정해진 순서를 벗어났다.
-- `unknown-key` (경고): 최상위 키가 스키마 키의 오타처럼 보인다. `colours:`를 `colors:`로 잡아 준다. 사용자 정의 확장 키는 조용히 넘긴다.
-- `token-like-ignored` (경고): 모르는 최상위 키의 값이 hex 색, 폰트 이름, 길이처럼 토큰 같다. 빠졌거나 철자가 틀렸다는 신호다.
-- `omitted-rules` (정보): `omitted` 설정에 모르는 섹션이나 중복 섹션이 있는지 본다.
-
-## 다른 도구로 내보내기
-
-- 토큰 형식은 W3C Design Token Format에서 영감을 받았다. 그래서 다른 디자인 도구로 옮기기 쉽다.
-- Tailwind v4 내보내기는 CSS 변수 네임스페이스로 바로 떨어진다. `--color-*`, `--font-*`, `--text-*`, `--leading-*`, `--tracking-*`, `--font-weight-*`, `--radius-*`, `--spacing-*`가 그것이다.
-- DTCG 형식으로 내보내면 W3C 표준을 쓰는 도구와 주고받을 수 있다.
-- lint를 통과하지 못한 파일도 내보내기는 된다. 품질 게이트는 lint로 따로 걸라는 설계다.
+- `lint`: 깨진 토큰 참조, WCAG 4.5:1 대비 미달, 섹션 순서 오류 등을 JSON으로 점검한다. (`npx @google/design.md lint DESIGN.md`)
+- `diff`: 두 버전의 토큰 변경과 오류 증감을 비교해 CI 리뷰 게이트로 활용한다.
+- `export`: Tailwind v3(`json-tailwind`), Tailwind v4 CSS 변수(`css-tailwind`, `--color-*` 등), W3C DTCG 표준(`dtcg`)으로 내보낸다.
+- `spec`: 명세 자체를 출력해 에이전트 프롬프트에 넣을 때 쓴다.
 
 ## 지금 상태 및 참고 레퍼런스
 
@@ -216,7 +156,6 @@ components:
 - 초기 스펙 대비 **Tailwind v4 CSS 변수 내보내기(`css-tailwind`)**, **W3C DTCG 내보내기(`dtcg`)**, 그리고 **`Motion & Micro-interaction` · `Voice & Content Strategy` 섹션**이 추가됐다.
 - 라이선스는 Apache 2.0이고, 저장소는 2026년 4월 10일 만들어졌다. 2026년 12월 기준 별이 3만 개를 넘는다.
 - Google Stitch가 `DESIGN.md`를 네이티브로 읽고 쓰는 중심 도구이며, 다른 코딩 에이전트들은 `stitch-skills`나 `CLAUDE.md`/`AGENTS.md` 참조를 통해 연동한다.
-- 이 프로젝트는 Google 오픈소스 취약점 포상 프로그램 대상은 아니라고 밝혀 두었다.
 
 ### 참고 자료
 
