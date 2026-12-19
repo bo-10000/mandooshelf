@@ -4,7 +4,8 @@ published_at: "2026-03-31"
 source: "VoltAgent · GitHub"
 url: "https://github.com/VoltAgent/awesome-design-md"
 tags: [ui-ux, coding-agents, developer-tooling]
-status: unread
+status: read
+read_at: "2026-12-19"
 ---
 
 ## 한 줄 요약
@@ -16,6 +17,7 @@ status: unread
 - AI 에이전트가 읽어서 일관된 화면을 만들게 하는 평문 디자인 시스템 문서다.
 - 그냥 마크다운 파일이다. Figma 내보내기도, JSON 스키마도, 별도 도구도 필요 없다. 프로젝트 루트에 넣으면 AI 코딩 에이전트나 Google Stitch가 곧바로 우리 화면이 어떻게 보여야 하는지 이해한다.
 - LLM이 가장 잘 읽는 형식이 마크다운이라 파싱하거나 설정할 것이 없다는 것이 원문의 설명이다.
+- 이 저장소가 따르는 형식 명세와 Google Stitch 연동 흐름은 [DESIGN.md: 코딩 에이전트에게 시각 정체성을 알려 주는 형식 명세](design-md-format-spec%20(2026).md)에 정리되어 있다.
 
 ### AGENTS.md와 무엇이 다른가
 
