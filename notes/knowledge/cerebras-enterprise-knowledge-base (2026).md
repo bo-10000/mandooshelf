@@ -1,6 +1,7 @@
 ---
 title: "Cerebras 사내 지식베이스 구축기: 하루 1만 5천 질문을 받는 Slack·코드 검색"
 published_at: "2026-07-15"
+added_at: "2026-12-08"
 source: "Cerebras"
 url: "https://www.cerebras.ai/blog/how-we-built-our-knowledge-base"
 tags: [rag, retrieval, knowledge-management, mcp]

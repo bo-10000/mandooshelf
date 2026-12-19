@@ -1,6 +1,7 @@
 ---
 title: "Alaan의 Brain은 왜 거짓말을 했나: 검색 랭킹 버그와 '아는 만큼만 말하게' 만드는 법"
 published_at: "2026-08-19"
+added_at: "2026-12-08"
 source: "Alaan"
 url: "https://engineering.alaan.com/blog/how-we-built-alaans-brain"
 tags: [rag, retrieval, knowledge-management, ai-agent]

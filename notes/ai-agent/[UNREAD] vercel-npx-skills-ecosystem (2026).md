@@ -1,6 +1,7 @@
 ---
 title: "npx skills와 skills.sh: 에이전트 컨텍스트를 위한 패키지 매니저"
 published_at: "2026-02-20"
+added_at: "2026-12-19"
 source: "Vercel Blog"
 url: "https://vercel.com/blog/skills-night-69000-ways-agents-are-getting-smarter"
 tags: [ai-agent, coding-agents, developer-tooling]

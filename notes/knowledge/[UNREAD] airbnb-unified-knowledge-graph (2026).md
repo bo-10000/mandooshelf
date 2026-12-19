@@ -1,6 +1,7 @@
 ---
 title: "Airbnb 아이덴티티 그래프 확장기: 사내 지식그래프 인프라로 옮기며 얻은 것"
 published_at: "2026-05-19"
+added_at: "2026-12-08"
 source: "Airbnb"
 url: "https://airbnb.tech/infrastructure/scaling-airbnbs-identity-graph-with-a-unified-knowledge-graph-infrastructure/"
 tags: [knowledge-graph, data-platform, serving]

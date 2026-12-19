@@ -1,6 +1,7 @@
 ---
 title: "군집은 언제 대화가 도움이 될까: 같은 예산 사다리로 본 멀티에이전트 통신"
 published_at: "2026-12-11"
+added_at: "2026-12-13"
 source: "Hugging Face"
 url: "https://huggingface.co/blog/training-swarms-part-2"
 tags: [ai-agent, llm, multi-agent]

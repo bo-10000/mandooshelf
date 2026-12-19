@@ -1,6 +1,7 @@
 ---
 title: "코딩 에이전트별 DESIGN.md 연결법: 에이전트마다 읽는 파일이 다르다"
 published_at: "2026-11"
+added_at: "2026-12-17"
 source: "md-design.io"
 url: "https://www.md-design.io/guide/ai-coding-agents"
 tags: [ui-ux, coding-agents, developer-tooling]

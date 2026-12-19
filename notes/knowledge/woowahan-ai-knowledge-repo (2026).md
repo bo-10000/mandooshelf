@@ -1,6 +1,7 @@
 ---
 title: "AI에게 일머리 가르치기 ① 지식저장소: AI는 왜 자꾸 그럴듯하게 틀릴까?"
 published_at: "2026-11-30"
+added_at: "2026-12-01"
 source: "우아한형제들 기술블로그"
 url: "https://techblog.woowahan.com/28663/"
 tags: [ai-agent, knowledge-management, workflow]

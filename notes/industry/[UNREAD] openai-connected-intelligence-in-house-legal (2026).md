@@ -1,6 +1,7 @@
 ---
 title: "판단 전에 사실을 찾지 않게: 사내 법무팀을 위한 연결된 지능 (OpenAI 웨비나)"
 published_at: 2026-11-23
+added_at: "2026-11-24"
 source: "OpenAI for Business"
 url: "https://openai.com/business/learn/connected-intelligence-for-in-house-legal"
 tags: [ai-agent, workflow, knowledge-management]

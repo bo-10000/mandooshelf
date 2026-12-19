@@ -1,6 +1,7 @@
 ---
 title: "공유 풀, 개인 한도: 핀터레스트가 AI 도구 예산을 나누는 방법"
 published_at: "2026-12-02"
+added_at: "2026-12-02"
 source: "Pinterest Engineering"
 url: "https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae"
 tags: [coding-agents, llm, developer-tooling]

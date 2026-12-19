@@ -1,6 +1,7 @@
 ---
 title: "동료들의 AI 활용 문턱을 낮추는 사람들: LINE AI Evangelist를 만나다"
 published_at: "2026-12-11"
+added_at: "2026-12-13"
 source: "LINE Engineering"
 url: "https://techblog.lycorp.co.jp/ko/line-ai-evangelists"
 tags: [ai-agent, workflow, developer-tooling]

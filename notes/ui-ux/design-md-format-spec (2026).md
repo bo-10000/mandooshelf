@@ -1,6 +1,7 @@
 ---
 title: "DESIGN.md: Google Stitch에서 시작한 에이전트용 디자인 명세"
 published_at: "2026-04-10"
+added_at: "2026-12-17"
 source: "Google Labs · design.md"
 url: "https://github.com/google-labs-code/design.md"
 tags: [ui-ux, coding-agents, developer-tooling]

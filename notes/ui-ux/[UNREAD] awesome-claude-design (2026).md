@@ -1,6 +1,7 @@
 ---
 title: "Awesome Claude Design: DESIGN.md 하나로 Claude Design에 디자인 시스템 세우기"
 published_at: "2026-04-18"
+added_at: "2026-12-17"
 source: "VoltAgent · GitHub"
 url: "https://github.com/VoltAgent/awesome-claude-design"
 tags: [ui-ux, coding-agents, developer-tooling]

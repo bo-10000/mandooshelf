@@ -1,6 +1,7 @@
 ---
 title: "스트라이프에서 가장 빨리 크는 AI 기업 100곳: 결제 데이터로 본 AI 경제"
 published_at: "2026-12-10"
+added_at: "2026-12-13"
 source: "Stripe"
 url: "https://stripe.com/blog/inside-the-100-fastest-growing-ai-companies-on-stripe-insights-from-our-data"
 tags: [foundation-model, serving, ai-agent]

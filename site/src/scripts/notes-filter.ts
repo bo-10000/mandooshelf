@@ -1,7 +1,9 @@
 /**
- * 통합 목록 필터 — 카테고리 · 읽음 상태 · 반응·댓글 · 출처 · 태그(다중 선택) · 검색어 · 정렬.
+ * 통합 목록 필터 — 카테고리 · 읽음 상태 · 반응·댓글 · 추가 시기 · 출처 · 태그(다중 선택) · 검색어 · 정렬.
  * 상태를 URL 쿼리에 남겨서 링크로 공유해도 같은 화면이 열린다.
- *   /search/?category=recommendation&status=unread&activity=engaged&source=OpenAI&tags=cold-start,embedding&q=netflix
+ *   /search/?category=recommendation&status=unread&added=2026-12&activity=engaged&source=OpenAI&tags=cold-start,embedding&q=netflix
+ *
+ * 정렬 기본값은 전체·읽음이면 발행일 최신순, 안 읽음이면 최근 추가순(added_at 내림차순)이다.
  *
  * 필터끼리 서로 맞물려 동작한다.
  *   - 태그 칩은 지금 조건(카테고리 · 읽음 상태 · 반응·댓글 · 출처 · 검색어 · 이미 선택한 다른 태그)을
@@ -20,6 +22,8 @@ interface State {
   category: string;
   status: Status;
   activity: Activity;
+  /** 추가 시기 — all 또는 added_at 의 YYYY-MM */
+  added: string;
   source: string;
   /** 선택한 태그 (원래 표기 유지) */
   tags: string[];
@@ -31,6 +35,7 @@ interface ItemMeta {
   item: HTMLElement;
   category: string;
   status: string;
+  addedMonth: string;
   source: string;
   tags: string[];
   search: string;
@@ -67,6 +72,7 @@ function init(container: HTMLElement) {
   const categoryButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-category]'));
   const statusButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-status]'));
   const activityButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-activity]'));
+  const addedButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-added-month]'));
   const sourceButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-source]'));
   const tagButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tag]'));
   const searchInput = root.querySelector<HTMLInputElement>('[data-search]');
@@ -91,6 +97,7 @@ function init(container: HTMLElement) {
     item,
     category: item.dataset.category ?? '',
     status: item.dataset.status ?? '',
+    addedMonth: item.dataset.addedMonth ?? '',
     source: item.dataset.source ?? '',
     tags: (item.dataset.tags ?? '').split('|').filter(Boolean),
     search: item.dataset.search ?? '',
@@ -124,10 +131,24 @@ function init(container: HTMLElement) {
     value === 'read' || value === 'unread' ? value : 'all';
   const validActivity = (value: string | null): Activity =>
     value === 'engaged' || value === 'reactions' || value === 'comments' ? value : 'all';
+  const SORT_VALUES = [
+    'published-desc',
+    'published-asc',
+    'added-desc',
+    'added-asc',
+    'reactions-desc',
+    'comments-desc',
+    'title',
+  ];
   const validSort = (value: string | null): string =>
-    ['published-desc', 'published-asc', 'reactions-desc', 'comments-desc', 'title'].includes(value ?? '')
-      ? (value as string)
-      : 'published-desc';
+    SORT_VALUES.includes(value ?? '') ? (value as string) : 'default';
+  /** 안 읽은 글은 최근 추가순, 그 외에는 발행일 최신순을 기본으로 둔다. */
+  const defaultSort = (status: Status): string =>
+    status === 'unread' ? 'added-desc' : 'published-desc';
+  const resolveSort = (value: string | null, status: Status): string => {
+    const sort = validSort(value);
+    return sort === 'default' ? defaultSort(status) : sort;
+  };
 
   /** 태그는 표기(대소문자·기호)를 살려서 다루고, 비교할 때만 소문자로 맞춘다. */
   const tagLookup = new Map<string, string>();
@@ -150,6 +171,13 @@ function init(container: HTMLElement) {
     ? requestedSource
     : 'all';
 
+  const requestedAdded = params.get('added') ?? 'all';
+  const validAdded = ['all', ...addedButtons.map((button) => button.dataset.addedMonth ?? '')].includes(
+    requestedAdded,
+  )
+    ? requestedAdded
+    : 'all';
+
   // 예전 링크의 `?tag=`(단일)도 `?tags=`와 같이 읽는다.
   const tagParam = params.get('tags') ?? params.get('tag') ?? '';
   const initialTags: string[] = [];
@@ -158,24 +186,43 @@ function init(container: HTMLElement) {
     if (tag && !initialTags.includes(tag)) initialTags.push(tag);
   }
 
+  const initialStatus = validStatus(params.get('status'));
   const state: State = {
     category: validCategory,
-    status: validStatus(params.get('status')),
+    status: initialStatus,
     activity: validActivity(params.get('activity')),
+    added: validAdded,
     source: validSource,
     tags: initialTags,
     q: params.get('q') ?? '',
-    sort: validSort(params.get('sort')),
+    sort: resolveSort(params.get('sort'), initialStatus),
   };
 
   if (searchInput) searchInput.value = state.q;
 
   // 숨은 줄에 걸린 필터가 있으면(홈의 `더보기` 링크·공유 링크로 들어온 경우) 처음부터 펼쳐 둔다.
-  moreExpanded = state.activity !== 'all' || state.source !== 'all' || state.tags.length > 0;
+  moreExpanded =
+    state.activity !== 'all' || state.added !== 'all' || state.source !== 'all' || state.tags.length > 0;
+
+  function timestamp(value: string | undefined): number {
+    const number = Number(value);
+    return Number.isFinite(number) && number > 0 ? number : Number.NEGATIVE_INFINITY;
+  }
 
   function published(item: HTMLElement): number {
-    const value = Number(item.dataset.published);
-    return Number.isFinite(value) && value > 0 ? value : Number.NEGATIVE_INFINITY;
+    return timestamp(item.dataset.published);
+  }
+
+  function added(item: HTMLElement): number {
+    return timestamp(item.dataset.added);
+  }
+
+  /** 발행일 최신순 — 한쪽에 날짜가 없으면 있는 쪽을 앞으로 둔다. */
+  function publishedDesc(a: HTMLElement, b: HTMLElement): number {
+    const ap = published(a);
+    const bp = published(b);
+    if (ap === bp) return 0;
+    return bp - ap;
   }
 
   /** data-* 의 편수·개수 값을 음수가 아닌 정수로 읽는다. */
@@ -198,19 +245,35 @@ function init(container: HTMLElement) {
           const bv = bp === Number.NEGATIVE_INFINITY ? Number.POSITIVE_INFINITY : bp;
           return av - bv;
         }
+        // 최근 추가순 — added_at 내림차순, 같으면 발행일 최신순
+        case 'added-desc': {
+          const aa = added(a);
+          const ba = added(b);
+          if (aa !== ba) return ba === Number.NEGATIVE_INFINITY ? -1 : aa === Number.NEGATIVE_INFINITY ? 1 : ba - aa;
+          return publishedDesc(a, b);
+        }
+        // 추가 오래된순 — added_at 오름차순, 같으면 발행일 최신순
+        case 'added-asc': {
+          const aa = added(a);
+          const ba = added(b);
+          const av = aa === Number.NEGATIVE_INFINITY ? Number.POSITIVE_INFINITY : aa;
+          const bv = ba === Number.NEGATIVE_INFINITY ? Number.POSITIVE_INFINITY : ba;
+          if (av !== bv) return av - bv;
+          return publishedDesc(a, b);
+        }
         // 반응순·댓글순은 많은 순, 같으면 기본 정렬(발행일 최신순)을 따른다.
         case 'reactions-desc': {
           const diff = count(b, 'reactions') - count(a, 'reactions');
-          return diff !== 0 ? diff : published(b) - published(a);
+          return diff !== 0 ? diff : publishedDesc(a, b);
         }
         case 'comments-desc': {
           const diff = count(b, 'comments') - count(a, 'comments');
-          return diff !== 0 ? diff : published(b) - published(a);
+          return diff !== 0 ? diff : publishedDesc(a, b);
         }
         case 'title':
           return (a.textContent ?? '').localeCompare(b.textContent ?? '', 'ko');
         default:
-          return published(b) - published(a);
+          return publishedDesc(a, b);
       }
     });
     for (const item of sorted) list!.append(item);
@@ -231,6 +294,9 @@ function init(container: HTMLElement) {
     }
     for (const button of activityButtons) {
       button.setAttribute('aria-pressed', String((button.dataset.activity ?? 'all') === state.activity));
+    }
+    for (const button of addedButtons) {
+      button.setAttribute('aria-pressed', String((button.dataset.addedMonth ?? 'all') === state.added));
     }
     for (const button of sourceButtons) {
       button.setAttribute('aria-pressed', String((button.dataset.source ?? 'all') === state.source));
@@ -273,11 +339,12 @@ function init(container: HTMLElement) {
     if (state.category !== 'all') next.set('category', state.category);
     if (state.status !== 'all') next.set('status', state.status);
     if (state.activity !== 'all') next.set('activity', state.activity);
+    if (state.added !== 'all') next.set('added', state.added);
     if (state.source !== 'all') next.set('source', state.source);
     if (state.tags.length > 0) next.set('tags', state.tags.join(','));
     const query = state.q.trim();
     if (query) next.set('q', query);
-    if (state.sort !== 'published-desc') next.set('sort', state.sort);
+    if (state.sort !== defaultSort(state.status)) next.set('sort', state.sort);
     const search = next.toString();
     window.history.replaceState(null, '', window.location.pathname + (search ? `?${search}` : ''));
   }
@@ -356,11 +423,12 @@ function init(container: HTMLElement) {
   function renderGroupCounts(
     buttons: HTMLButtonElement[],
     counts: Map<string, number>,
-    group: 'category' | 'status' | 'activity',
+    dataKey: 'category' | 'status' | 'activity' | 'addedMonth',
+    countKey: string,
   ) {
     for (const button of buttons) {
-      const key = button.dataset[group] ?? 'all';
-      const countEl = button.querySelector<HTMLElement>(`[data-${group}-count]`);
+      const key = button.dataset[dataKey] ?? 'all';
+      const countEl = button.querySelector<HTMLElement>(`[data-${countKey}-count]`);
       if (countEl) countEl.textContent = String(counts.get(key) ?? 0);
     }
   }
@@ -388,6 +456,7 @@ function init(container: HTMLElement) {
         (state.category === 'all' || meta.category === state.category) &&
         (state.status === 'all' || meta.status === state.status) &&
         activityOk(meta) &&
+        (state.added === 'all' || meta.addedMonth === state.added) &&
         (!query || meta.search.includes(query)),
     );
     const baseSet = new Set(base);
@@ -414,10 +483,11 @@ function init(container: HTMLElement) {
     if (state.source !== 'all' && !sourceCounts.has(state.source)) state.source = 'all';
 
     // Faceted Count — 태그·출처 자동 해제까지 끝난 확정 state 기준으로, 각 그룹은
-    // 자기 조건만 빼고 나머지 조건(category·status·activity·source·tags·q)을 모두 만족하는 글 수를 센다.
+    // 자기 조건만 빼고 나머지 조건(category·status·activity·added·source·tags·q)을 모두 만족하는 글 수를 센다.
     const facetCategory = new Map<string, number>();
     const facetStatus = new Map<string, number>();
     const facetActivity = new Map<string, number>();
+    const facetAdded = new Map<string, number>();
     const bump = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1);
     for (const meta of metas) {
       if (!tagsOk(meta)) continue;
@@ -426,25 +496,32 @@ function init(container: HTMLElement) {
       const categoryOk = state.category === 'all' || meta.category === state.category;
       const statusOk = state.status === 'all' || meta.status === state.status;
       const filterActivityOk = activityOk(meta);
+      const addedOk = state.added === 'all' || meta.addedMonth === state.added;
 
       // 카테고리 줄 — category 조건만 빼고 센다.
-      if (statusOk && filterActivityOk) {
+      if (statusOk && filterActivityOk && addedOk) {
         bump(facetCategory, 'all');
         bump(facetCategory, meta.category);
       }
 
       // 읽음 상태 줄 — status 조건만 빼고 센다.
-      if (categoryOk && filterActivityOk) {
+      if (categoryOk && filterActivityOk && addedOk) {
         bump(facetStatus, 'all');
         bump(facetStatus, meta.status);
       }
 
       // 반응·댓글 줄 — activity 조건만 빼고 센다.
-      if (categoryOk && statusOk) {
+      if (categoryOk && statusOk && addedOk) {
         bump(facetActivity, 'all');
         if (meta.reactions > 0 || meta.comments > 0) bump(facetActivity, 'engaged');
         if (meta.reactions > 0) bump(facetActivity, 'reactions');
         if (meta.comments > 0) bump(facetActivity, 'comments');
+      }
+
+      // 추가 시기 줄 — added 조건만 빼고 센다.
+      if (categoryOk && statusOk && filterActivityOk) {
+        bump(facetAdded, 'all');
+        if (meta.addedMonth) bump(facetAdded, meta.addedMonth);
       }
     }
 
@@ -463,9 +540,10 @@ function init(container: HTMLElement) {
     if (empty) empty.hidden = visible !== 0;
     renderSources(sourceCounts);
     renderTags(counts, new Set(activeTags));
-    renderGroupCounts(categoryButtons, facetCategory, 'category');
-    renderGroupCounts(statusButtons, facetStatus, 'status');
-    renderGroupCounts(activityButtons, facetActivity, 'activity');
+    renderGroupCounts(categoryButtons, facetCategory, 'category', 'category');
+    renderGroupCounts(statusButtons, facetStatus, 'status', 'status');
+    renderGroupCounts(activityButtons, facetActivity, 'activity', 'activity');
+    renderGroupCounts(addedButtons, facetAdded, 'addedMonth', 'added-month');
     syncControls();
     syncClearButton();
     syncMore();
@@ -482,7 +560,18 @@ function init(container: HTMLElement) {
 
   for (const button of statusButtons) {
     button.addEventListener('click', () => {
-      state.status = (button.dataset.status as Status) ?? 'all';
+      const nextStatus = (button.dataset.status as Status) ?? 'all';
+      // 기본 정렬을 쓰던 중이면 상태에 맞는 기본 정렬(안 읽음 → 최근 추가순)로 따라 바꾼다.
+      if (state.sort === defaultSort(state.status)) state.sort = defaultSort(nextStatus);
+      state.status = nextStatus;
+      applySort();
+      apply();
+    });
+  }
+
+  for (const button of addedButtons) {
+    button.addEventListener('click', () => {
+      state.added = button.dataset.addedMonth ?? 'all';
       apply();
     });
   }

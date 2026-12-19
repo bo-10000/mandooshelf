@@ -1,6 +1,7 @@
 ---
 title: "프롬프트에서 해법까지: 우버 직원들이 AI로 만든 3만 개 앱을 떠받치는 플랫폼"
 published_at: "2026-12-10"
+added_at: "2026-12-13"
 source: "Uber"
 url: "https://www.uber.com/us/en/blog/ai-vibe-coding/"
 tags: [ai-agent, mcp, developer-tooling, workflow]

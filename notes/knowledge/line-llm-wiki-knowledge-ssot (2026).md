@@ -1,6 +1,7 @@
 ---
 title: "LLM Wiki: 코드를 근거로 스스로 최신화되는 도메인 지식 SSOT 만들기"
 published_at: 2026-08-28
+added_at: "2026-12-06"
 source: "LINE Engineering"
 url: "https://techblog.lycorp.co.jp/ko/llm-wiki-code-driven-knowledge-ssot"
 tags: [ai-agent, knowledge-management, workflow]

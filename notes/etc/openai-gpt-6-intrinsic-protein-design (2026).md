@@ -1,6 +1,7 @@
 ---
 title: "전용 바이오 모델 없이: GPT-6가 스스로 단백질을 설계한다 (OpenAI)"
 published_at: 2026-11-24
+added_at: "2026-11-25"
 source: "OpenAI · Science"
 url: "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities"
 tags: [ai-for-science, llm]

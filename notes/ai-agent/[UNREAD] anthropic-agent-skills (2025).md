@@ -1,6 +1,7 @@
 ---
 title: "Agent Skills (SKILL.md): 에이전트에게 실무 전문성을 패키지로 넘기는 구조"
 published_at: "2025-10-16"
+added_at: "2026-12-19"
 source: "Anthropic Engineering"
 url: "https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills"
 tags: [ai-agent, coding-agents, developer-tooling]

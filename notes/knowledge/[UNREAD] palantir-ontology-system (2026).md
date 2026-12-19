@@ -1,6 +1,7 @@
 ---
 title: "Palantir 온톨로지 시스템: 데이터·로직·액션·보안을 한 겹으로 묶는 결정의 그릇"
 published_at: "2026-01-01"
+added_at: "2026-12-08"
 source: "Palantir"
 url: "https://www.palantir.com/docs/foundry/architecture-center/ontology-system"
 tags: [ontology, knowledge-graph, ai-agent, mcp]

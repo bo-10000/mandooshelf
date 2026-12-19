@@ -1,6 +1,7 @@
 ---
 title: "Uber의 설정 지식그래프: GraphRAG와 MCP로 도메인 간 설정 검증하기"
 published_at: "2025-09-17"
+added_at: "2026-12-08"
 source: "Uber"
 url: "https://www.youtube.com/watch?v=gNJgt_IB--E"
 tags: [knowledge-graph, operations, mcp, ai-agent]

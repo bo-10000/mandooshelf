@@ -1,6 +1,7 @@
 ---
 title: "그냥 넘기던 약관, 제대로 이해하게 만들 수 있을까?"
 published_at: "2026-12-04"
+added_at: "2026-12-13"
 source: "TOSS Tech"
 url: "https://toss.tech/article/terms"
 tags: [ui-ux, ux-research]

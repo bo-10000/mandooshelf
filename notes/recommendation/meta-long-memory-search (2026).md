@@ -1,6 +1,7 @@
 ---
 title: "Meta Long Memory Search Modeling: 광고 추천에 LLM의 검색(RAG)을 붙여 장기 이력을 쓰는 법"
 published_at: 2026-12-04
+added_at: "2026-12-05"
 source: "Meta Engineering"
 url: "https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/"
 tags: [rag, ranking, serving]

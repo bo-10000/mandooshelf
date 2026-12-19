@@ -1,6 +1,7 @@
 ---
 title: "날 부르지 마세요, 제가 먼저 봤어요: 우아한형제들 주문접수채널팀의 에러 분석 AI 에이전트 '돈콜미'"
 published_at: "2026-12-04"
+added_at: "2026-12-13"
 source: "우아한형제들 기술블로그"
 url: "https://techblog.woowahan.com/28592/"
 tags: [ai-agent, operations, llm, multi-agent]

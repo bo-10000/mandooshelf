@@ -8,6 +8,7 @@ import {
   getCategories,
   readCalendar,
   searchHref,
+  sortByAddedDesc,
   sortByRead,
   tagGraph,
   totalSummary,
@@ -16,7 +17,8 @@ import {
 const notes = await getAllNotes();
 const categories = await getCategories();
 const summary = totalSummary(notes);
-const unread = notes.filter((note) => !note.isRead);
+// 안 읽은 글은 최근 추가한 날짜(added_at) 순으로 보여 준다.
+const unread = notes.filter((note) => !note.isRead).sort(sortByAddedDesc);
 const unreadPreview = unread.slice(0, 3);
 const recentRead = sortByRead(notes, 3);
 

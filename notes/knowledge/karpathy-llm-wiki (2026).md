@@ -1,6 +1,7 @@
 ---
 title: "LLM Wiki: A pattern for building personal knowledge bases using LLMs"
 published_at: "2026-04-04"
+added_at: "2026-12-07"
 source: "Andrej Karpathy"
 url: "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f"
 tags: [knowledge-management, llm, ai-agent, workflow]

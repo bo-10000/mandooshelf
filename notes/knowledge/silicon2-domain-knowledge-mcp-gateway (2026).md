@@ -1,6 +1,7 @@
 ---
 title: "실리콘투의 사내 지식 MCP 게이트웨이 구축기: 권한을 검색 전에 막는 지식 토대"
 published_at: 2026-08-18
+added_at: "2026-12-13"
 source: "AWS 기술 블로그"
 url: "https://aws.amazon.com/ko/blogs/tech/build-domain-knowledge-mcp-gateway/"
 tags: [ai-agent, knowledge-management, mcp, security]

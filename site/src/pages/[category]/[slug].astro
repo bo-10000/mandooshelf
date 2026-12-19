@@ -101,6 +101,14 @@ const description = note.source ? `${note.title} — ${note.source}` : note.titl
             )
           }
           {
+            note.added && (
+              <span class="note-meta__pair">
+                <span class="note-meta__key">추가</span>
+                <span class="note-meta__value">{note.added.label}</span>
+              </span>
+            )
+          }
+          {
             note.readAt && (
               <span class="note-meta__pair">
                 <span class="note-meta__key">읽음</span>

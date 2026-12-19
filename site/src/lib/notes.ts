@@ -26,6 +26,8 @@ export interface Note {
   tags: string[];
   isRead: boolean;
   published: ParsedDate | null;
+  /** 아카이브에 추가한 날짜 (added_at) */
+  added: ParsedDate | null;
   readAt: ParsedDate | null;
   year: number | null;
   href: string;
@@ -214,6 +216,7 @@ function toNote(entry: RawNote): Note {
   const slug = noteSlug(entry.id);
   const filename = entry.id.split('/').pop() ?? entry.id;
   const published = toParsedDate(data.published_at);
+  const added = toParsedDate(data.added_at);
   const readAt = toParsedDate(data.read_at);
   const isRead = data.status === 'read';
   const tagsList = data.tags ?? [];
@@ -231,6 +234,7 @@ function toNote(entry: RawNote): Note {
     tags: tagsList,
     isRead,
     published,
+    added,
     readAt,
     year: published?.year ?? yearFromId(entry.id),
     href: href(`${category}/${slug}/`),
@@ -245,6 +249,14 @@ function sortByPublishedDesc(a: Note, b: Note): number {
   const bt = b.published?.sort ?? Number.NEGATIVE_INFINITY;
   if (at !== bt) return bt - at;
   return a.title.localeCompare(b.title, 'ko');
+}
+
+/** 최근 추가순 (added_at 내림차순) — 같으면 발행일 내림차순 */
+export function sortByAddedDesc(a: Note, b: Note): number {
+  const at = a.added?.sort ?? Number.NEGATIVE_INFINITY;
+  const bt = b.added?.sort ?? Number.NEGATIVE_INFINITY;
+  if (at !== bt) return bt - at;
+  return sortByPublishedDesc(a, b);
 }
 
 function sortByReadDesc(a: Note, b: Note): number {
@@ -375,7 +387,7 @@ export interface TagGraph {
   maxReadCount: number;
   maxWeight: number;
   maxReadWeight: number;
-  /** 태그별 글 목록 — 안 읽은 글 먼저, 같은 상태면 최근 발행순 */
+  /** 태그별 글 목록 — 안 읽은 글 먼저(최근 추가순), 읽은 글은 최근 발행순 */
   notesByTag: Record<string, TagGraphNote[]>;
   /** 태그별 읽은 글 목록 — `읽은 글` 필터에서 쓴다 */
   readNotesByTag: Record<string, TagGraphNote[]>;
@@ -426,13 +438,10 @@ export function tagGraph(notes: Note[]): TagGraph {
     })
     .sort((x, y) => y.weight - x.weight || x.a.localeCompare(y.a, 'en'));
 
-  // 태그별 글 목록 — 읽을 글이 먼저 오게 하고, 같은 상태면 최근 발행순으로 둔다.
+  // 태그별 글 목록 — 안 읽은 글이 먼저 오게 하고, 안 읽은 글은 최근 추가순, 읽은 글은 최근 발행순으로 둔다.
   const byReading = [...notes].sort((a, b) => {
     if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
-    const at = a.published?.sort ?? Number.NEGATIVE_INFINITY;
-    const bt = b.published?.sort ?? Number.NEGATIVE_INFINITY;
-    if (at !== bt) return bt - at;
-    return a.title.localeCompare(b.title, 'ko');
+    return a.isRead ? sortByPublishedDesc(a, b) : sortByAddedDesc(a, b);
   });
 
   for (const note of byReading) {

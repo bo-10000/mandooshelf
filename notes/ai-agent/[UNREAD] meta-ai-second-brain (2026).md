@@ -1,6 +1,7 @@
 ---
 title: "6만 명이 쓰는 AI 세컨드 브레인: PARA 워크스페이스와 마크다운 스킬 (Meta)"
 published_at: 2026-04-29
+added_at: "2026-12-06"
 source: "Medium · Analytics at Meta"
 url: "https://medium.com/@AnalyticsAtMeta/how-we-built-an-ai-second-brain-for-60k-knowledge-workers-78c507dd795b"
 tags: [ai-agent, knowledge-management, mcp, workflow]

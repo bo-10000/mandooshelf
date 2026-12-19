@@ -1,6 +1,7 @@
 ---
 title: "목적마다, 상품마다 늘던 모델을 하나로: 금융 도메인에 멀티태스크 학습 적용하기"
 published_at: 2026-11-23
+added_at: "2026-11-23"
 source: "TOSS Tech"
 url: "https://toss.tech/article/multi-task-learning-in-finance"
 tags: [multi-task-learning, personalization]

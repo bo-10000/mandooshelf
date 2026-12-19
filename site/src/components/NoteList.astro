@@ -21,6 +21,8 @@ const { notes, showCategory = false, emptyTitle = '글이 없어요' } = Astro.p
         data-source={note.sourceGroup}
         data-tags={note.tags.join('|').toLowerCase()}
         data-published={note.published?.sort ?? ''}
+        data-added={note.added?.sort ?? ''}
+        data-added-month={note.added ? note.added.iso.slice(0, 7) : ''}
         data-reactions={note.reactions}
         data-comments={note.comments}
         data-search={note.search}
@@ -67,6 +69,12 @@ const { notes, showCategory = false, emptyTitle = '글이 없어요' } = Astro.p
             {note.source && <span>{note.source}</span>}
             {note.source && note.published && <span class="dot" aria-hidden="true" />}
             {note.published && <span>{note.published.label}</span>}
+            {note.added && (
+              <>
+                <span class="dot" aria-hidden="true" />
+                <span>추가 {note.added.label}</span>
+              </>
+            )}
             {note.isRead && note.readAt && (
               <>
                 <span class="dot" aria-hidden="true" />

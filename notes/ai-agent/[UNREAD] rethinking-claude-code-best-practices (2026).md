@@ -1,6 +1,7 @@
 ---
 title: "프롬프트가 아니라 환경이다: 클로드 코드 베스트 프랙티스 다시 쓰기 (Lydia Hallie)"
 published_at: "2026-12-16"
+added_at: "2026-12-17"
 source: "claude.dev Blog"
 url: "https://claude.dev/blog/rethinking-claude-code-best-practices/"
 tags: [coding-agents, security, workflow, developer-tooling]

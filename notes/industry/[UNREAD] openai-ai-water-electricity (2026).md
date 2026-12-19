@@ -1,6 +1,7 @@
 ---
 title: "AI는 물과 전기를 얼마나 쓸까: OpenAI가 실제 요청으로 잰 숫자"
 published_at: "2026-12-09"
+added_at: "2026-12-13"
 source: "OpenAI"
 url: "https://openai.com/index/how-much-water-and-electricity-does-ai-use"
 tags: [llm, serving]

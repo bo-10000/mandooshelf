@@ -1,6 +1,7 @@
 ---
 title: "엔터테인먼트 지능을 여는 지식그래프: Netflix의 RDF 기반 엔터테인먼트 온톨로지"
 published_at: "2025-11-12"
+added_at: "2026-12-08"
 source: "Netflix"
 url: "https://netflixtechblog.medium.com/unlocking-entertainment-intelligence-with-knowledge-graph-da4b22090141"
 tags: [knowledge-graph, ontology, data-platform]

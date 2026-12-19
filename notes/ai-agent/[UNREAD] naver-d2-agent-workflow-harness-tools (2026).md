@@ -1,6 +1,7 @@
 ---
 title: "에이전트, 개념부터 같이 정리해봐요 - 워크플로와 하네스, 도구"
 published_at: "2026-12-08"
+added_at: "2026-12-08"
 source: "NAVER D2"
 url: "https://d2.naver.com/helloworld/3643442"
 tags: [ai-agent, workflow, mcp, llm]

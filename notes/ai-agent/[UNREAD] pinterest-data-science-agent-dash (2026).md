@@ -1,6 +1,7 @@
 ---
 title: "데이터 과학자처럼 분석하는 사내 에이전트: Pinterest의 Dash"
 published_at: "2026-12-11"
+added_at: "2026-12-13"
 source: "Pinterest Engineering"
 url: "https://medium.com/pinterest-engineering/building-an-internal-data-science-agent-at-pinterest-fa90771b8dd4"
 tags: [ai-agent, data-platform, llm, workflow]

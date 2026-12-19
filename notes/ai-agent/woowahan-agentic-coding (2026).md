@@ -1,6 +1,7 @@
 ---
 title: "AI에게 일머리 가르치기 ② 에이전틱 코딩: AI는 왜 자꾸 개발자를 찾을까?"
 published_at: "2026-11-30"
+added_at: "2026-12-01"
 source: "우아한형제들 기술블로그"
 url: "https://techblog.woowahan.com/28696/"
 tags: [ai-agent, coding-agents, workflow]

@@ -1,6 +1,7 @@
 ---
 title: "Essential GraphRAG Part 6: LLM으로 지식 그래프 구축"
 published_at: "2026-01-19"
+added_at: "2026-12-06"
 source: "임프런 블로그"
 url: "https://blog.imprun.dev/entry/Essential-GraphRAG-Part-6-LLM%EC%9C%BC%EB%A1%9C-%EC%A7%80%EC%8B%9D-%EA%B7%B8%EB%9E%98%ED%94%84-%EA%B5%AC%EC%B6%95"
 tags: [knowledge-graph, rag, llm, ontology]

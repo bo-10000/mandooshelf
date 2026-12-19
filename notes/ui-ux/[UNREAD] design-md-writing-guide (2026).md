@@ -1,6 +1,7 @@
 ---
 title: "AI 에이전트가 실제로 따르는 DESIGN.md 쓰는 법: 7단계"
 published_at: "2026-11-16"
+added_at: "2026-12-17"
 source: "freedesignmd"
 url: "https://freedesignmd.com/blog/how-to-write-a-design-md"
 tags: [ui-ux, coding-agents, developer-tooling]

@@ -1,6 +1,7 @@
 ---
 title: "아마추어 천문학자가 Codex·Astra로 외계행성 후보를 찾다 (OpenAI)"
 published_at: 2026-11-24
+added_at: "2026-11-25"
 source: "OpenAI · Science"
 url: "https://openai.com/index/searching-for-distant-planets-with-astra"
 tags: [ai-for-science, coding-agents]

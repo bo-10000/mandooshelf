@@ -1,6 +1,7 @@
 ---
 title: "AGENTS.md: 코딩 에이전트를 위한 프로젝트 지침 표준"
 published_at: "2025-08-19"
+added_at: "2026-12-19"
 source: "agents.md (OpenAI · AAIF)"
 url: "https://agents.md/"
 tags: [ai-agent, coding-agents, developer-tooling]

@@ -1,6 +1,7 @@
 ---
 title: "스스로 깨어나는 에이전트: CUGA가 듣고, 행동하고, 보고하는 방식"
 published_at: "2026-12-09"
+added_at: "2026-12-13"
 source: "Hugging Face · IBM Research"
 url: "https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up"
 tags: [ai-agent, workflow, multi-agent, developer-tooling]

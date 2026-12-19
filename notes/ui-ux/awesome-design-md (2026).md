@@ -1,6 +1,7 @@
 ---
 title: "Awesome DESIGN.md: 실제 웹사이트에서 뽑은 DESIGN.md 모음"
 published_at: "2026-03-31"
+added_at: "2026-12-17"
 source: "VoltAgent · GitHub"
 url: "https://github.com/VoltAgent/awesome-design-md"
 tags: [ui-ux, coding-agents, developer-tooling]

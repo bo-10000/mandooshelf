@@ -1,6 +1,7 @@
 ---
 title: "다 슬롭이다, 내 코드만 빼고: 에이전트를 믿게 만드는 환경 (Lauren Tan)"
 published_at: 2026-11-14
+added_at: "2026-11-28"
 source: "AI Engineer"
 url: "https://www.youtube.com/watch?v=O_zcc6Xl12g"
 tags: [coding-agents, lint, developer-tooling]

@@ -1,7 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-/** published_at / read_at 은 `2026-11-16`, `2026-11`, `2026` 등으로 제각각이라 최대한 관대하게 받는다. */
+/** published_at / added_at / read_at 은 `2026-11-16`, `2026-11`, `2026` 등으로 제각각이라 최대한 관대하게 받는다. */
 const looseDate = z.union([z.string(), z.date(), z.number()]).nullish();
 
 const tags = z.preprocess((value) => {
@@ -40,6 +40,7 @@ const notes = defineCollection({
     tags,
     status,
     published_at: looseDate,
+    added_at: looseDate,
     read_at: looseDate,
   }),
 });

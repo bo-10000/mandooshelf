@@ -1,6 +1,7 @@
 ---
 title: "토스페이먼츠는 왜, 어떻게 AI 에이전트용 개발자 문서를 만들었나 (MCP·llms.txt·Quick Reference)"
 published_at: "2025-06-25"
+added_at: "2026-12-06"
 source: "토스페이먼츠"
 url: "https://www.tosspayments.com/blog/articles/mcp-tosspayments"
 tags: [ai-agent, mcp, retrieval, developer-tooling]

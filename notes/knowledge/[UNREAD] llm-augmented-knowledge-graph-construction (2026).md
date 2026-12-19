@@ -1,6 +1,7 @@
 ---
 title: "LLM-Augmented Knowledge Graph Construction"
 published_at: "2026-11-17"
+added_at: "2026-12-06"
 source: "Lowell Notes"
 url: "https://lowellth.com/ko/notes/llm-augmented-kg-construction/"
 tags: [knowledge-graph, ontology, llm]

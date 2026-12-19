@@ -1,6 +1,7 @@
 ---
 title: "운영자의 시간을 아끼는 AI 에이전트 1부: RCA·Q&A 운영 지식그래프"
 published_at: "2026-11-25"
+added_at: "2026-12-06"
 source: "NAVER D2"
 url: "https://d2.naver.com/helloworld/6934862"
 tags: [knowledge-graph, operations, llm]

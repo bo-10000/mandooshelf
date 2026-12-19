@@ -18,6 +18,19 @@ const activityCounts = {
   comments: notes.filter((note) => note.comments > 0).length,
 };
 
+/** 추가 시기 필터 — added_at 의 연·월 기준, 최근 달이 먼저 */
+const addedMonths = (() => {
+  const counts = new Map<string, number>();
+  for (const note of notes) {
+    if (!note.added) continue;
+    const month = note.added.iso.slice(0, 7);
+    counts.set(month, (counts.get(month) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([month, count]) => ({ month, label: month.replace('-', '.'), count }));
+})();
+
 /** 처음에 펼쳐 보여 줄 태그 수 */
 const VISIBLE_TAGS = 12;
 ---
@@ -98,6 +111,24 @@ const VISIBLE_TAGS = 12;
       </div>
 
       {
+        addedMonths.length > 1 && (
+          <div class="filter__row" data-added-row>
+            <div class="segmented segmented--scroll" role="group" aria-label="추가 시기 필터" data-added-list>
+              <button class="segmented__button" type="button" data-added-month="all" aria-pressed="true">
+                전체<span class="segmented__count" data-added-month-count>{counts.total}</span>
+              </button>
+              {addedMonths.map(({ month, label, count }) => (
+                <button class="segmented__button" type="button" data-added-month={month} aria-pressed="false">
+                  {label}
+                  <span class="segmented__count" data-added-month-count>{count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      {
         sources.length > 1 && (
           <div class="filter__row" data-source-row>
             <div class="segmented segmented--scroll" role="group" aria-label="출처 필터" data-source-list>
@@ -165,6 +196,8 @@ const VISIBLE_TAGS = 12;
       <select class="select" data-sort aria-label="정렬">
         <option value="published-desc">발행일 최신순</option>
         <option value="published-asc">발행일 오래된순</option>
+        <option value="added-desc">최근 추가순</option>
+        <option value="added-asc">추가 오래된순</option>
         <option value="reactions-desc">반응 많은 순</option>
         <option value="comments-desc">댓글 많은 순</option>
         <option value="title">제목 가나다순</option>

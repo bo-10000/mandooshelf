@@ -1,6 +1,7 @@
 ---
 title: "AI 시대, 디자이너의 역량을 평가하는 과제 만들기"
 published_at: "2026-12-10"
+added_at: "2026-12-13"
 source: "TOSS Tech"
 url: "https://toss.tech/article/challenge2026"
 tags: [ui-ux, ux-research, llm]

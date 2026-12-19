@@ -1,6 +1,7 @@
 ---
 title: "지식 접근 비용을 0에 가깝게: 사람이 쓰는 위키를 포기한 사내 지식봇 구축기"
 published_at: 2026-08-20
+added_at: "2026-12-06"
 source: "프리윌린 블로그"
 url: "https://blog.apps.freewheelin.io/tech9"
 tags: [ai-agent, knowledge-management, workflow]

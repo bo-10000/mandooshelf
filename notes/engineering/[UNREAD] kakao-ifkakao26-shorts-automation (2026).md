@@ -1,6 +1,7 @@
 ---
 title: "if(kakao)26 기술 발표를 숏츠로 만들며 배운 AI 편집과 검토의 경계"
 published_at: "2026-12-09"
+added_at: "2026-12-13"
 source: "kakao tech · if(kakao)26"
 url: "https://tech.kakao.com/posts/852"
 tags: [workflow, developer-tooling, llm]
