@@ -9,7 +9,18 @@ status: unread
 
 ## 한 줄 요약
 
-Google Labs가 공개한 DESIGN.md는 코딩 에이전트에게 "이 서비스 화면은 이렇게 생겨야 한다"를 알려 주는 파일 형식의 명세다. 한 파일 안에 기계가 읽는 디자인 토큰(YAML)과 사람이 읽는 설계 이유(마크다운 산문)를 같이 담는다. 토큰은 정확한 값을 주고, 산문은 그 값이 왜 그런지와 어떻게 적용해야 하는지를 알려 준다. 명세에는 파일 구조, 토큰 스키마, 섹션 순서, 모르는 값을 만났을 때의 처리 규칙이 들어 있고, `lint` `diff` `export` `spec` 네 가지 CLI 명령이 함께 온다. 2026년 4월에 공개됐고 지금은 alpha 버전이다.
+Google Labs가 공개한 DESIGN.md는 **Google Stitch에서 프로젝트 간 디자인 규칙을 내보내고 불러오기 위해 만든 형식**을 오픈소스로 떼어낸 에이전트용 디자인 명세다. 한 파일 안에 기계가 읽는 디자인 토큰(YAML)과 사람이 읽는 설계 이유(마크다운 산문)를 같이 담는다. 토큰은 정확한 값을 주고, 산문은 그 값이 왜 그런지와 어떻게 적용해야 하는지를 알려 준다. 명세에는 파일 구조, 토큰 스키마, 섹션 순서, 모르는 값을 만났을 때의 처리 규칙이 들어 있고, `lint` `diff` `export` `spec` 네 가지 CLI 명령이 함께 온다. 2026년 4월에 공개됐고 지금은 alpha 버전이다.
+
+## Stitch에서 시작해 에이전트 표준이 된 배경
+
+- **출발점은 Google Stitch다.** Google Labs는 2025년 5월 Google I/O에서 프롬프트·스케치로 UI와 프론트엔드 코드를 생성하는 **Stitch**를 처음 공개했고, 2026년 3월 무한 캔버스 기반의 'vibe design' 개편 때 프로젝트 디자인 시스템을 담는 내부 포맷으로 `DESIGN.md`를 도입했다.
+- 매번 새 화면이나 프로젝트를 시작할 때마다 브랜드 색과 톤을 처음부터 다시 설명하지 않고, 프로젝트끼리 디자인 규칙을 그대로 export/import하기 위한 장치였다.
+- **Stitch 밖으로 퍼진 계기:** 2026년 3월 말 커뮤니티에서 유명 웹사이트(Linear, Stripe, Vercel, Apple 등)의 디자인 시스템을 이 포맷으로 뽑아 모은 `VoltAgent/awesome-design-md`가 큰 인기를 얻었다. 이어 2026년 4월 21일 Google Labs가 `DESIGN.md` 명세를 Apache 2.0 오픈소스로 분리 공개하면서, Claude Code·Cursor·Codex 같은 코딩 에이전트도 함께 쓰는 공용 형식으로 자리 잡았다.
+
+### Stitch와 코딩 에이전트를 잇는 작업 흐름
+
+- **Stitch → 코드(에이전트):** Stitch 웹이나 MCP에서 디자인 시스템을 `DESIGN.md`로 추출(`design-md` 스킬)해 코드 저장소 루트에 둔다. Claude Code는 `CLAUDE.md`에서 `@DESIGN.md`로 불러오고, Codex는 `AGENTS.md`에서 참조하도록 연결해 UI 일관성을 유지한다.
+- **코드 → Stitch:** 반대로 이미 짜 둔 React·Next.js·Tailwind 코드에서 `stitch-skills`의 `extract-design-md` 스킬로 `.stitch/DESIGN.md`를 뽑은 뒤 Stitch에 업로드(`manage-design-system`)하면, 기존 서비스 톤에 맞는 새 화면을 Stitch에서 이어서 생성할 수 있다.
 
 ## 산문만으로는 왜 부족한가
 
@@ -184,9 +195,17 @@ components:
 - DTCG 형식으로 내보내면 W3C 표준을 쓰는 도구와 주고받을 수 있다.
 - lint를 통과하지 못한 파일도 내보내기는 된다. 품질 게이트는 lint로 따로 걸라는 설계다.
 
-## 지금 상태
+## 지금 상태 및 참고 레퍼런스
 
-- DESIGN.md 형식은 alpha다. 명세, 토큰 스키마, CLI가 모두 활발히 개발 중이라 형식이 바뀔 수 있다.
+- DESIGN.md 형식은 alpha(`v0.5.0`, 2026-12-09 기준)다. 명세, 토큰 스키마, CLI가 모두 활발히 개발 중이라 형식이 바뀔 수 있다.
 - 라이선스는 Apache 2.0이고, 저장소는 2026년 4월 10일 만들어졌다. 2026년 12월 기준 별이 3만 개를 넘는다.
-- 명세 문서는 Stitch 문서 사이트(`stitch.withgoogle.com/docs/design-md/specification`)에 있다. Google Stitch가 DESIGN.md를 기본으로 읽는 도구라는 점과 이어진다.
+- Google Stitch가 `DESIGN.md`를 네이티브로 읽고 쓰는 중심 도구이며, 다른 코딩 에이전트들은 `stitch-skills`나 `CLAUDE.md`/`AGENTS.md` 참조를 통해 연동한다.
 - 이 프로젝트는 Google 오픈소스 취약점 포상 프로그램 대상은 아니라고 밝혀 두었다.
+
+### 참고 자료
+
+- Google Labs 공식 발표: [Stitch app's DESIGN.md format is now open-source for designers](https://blog.google/innovation-and-ai/models-and-research/google-labs/stitch-design-md/) (2026-04-21)
+- Google Stitch 서비스 & 명세 문서: [stitch.withgoogle.com](https://stitch.withgoogle.com/) · [DESIGN.md Specification](https://stitch.withgoogle.com/docs/design-md/specification)
+- 공식 명세 및 CLI 저장소: [google-labs-code/design.md](https://github.com/google-labs-code/design.md)
+- 공식 에이전트 스킬(`extract-design-md`, `design-md`, `code-to-design`): [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills)
+- 실제 사이트 기반 예시 모음: [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)
