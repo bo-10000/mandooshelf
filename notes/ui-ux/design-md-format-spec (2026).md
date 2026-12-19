@@ -4,7 +4,8 @@ published_at: "2026-04-10"
 source: "Google Labs · design.md"
 url: "https://github.com/google-labs-code/design.md"
 tags: [ui-ux, coding-agents, developer-tooling]
-status: unread
+status: read
+read_at: "2026-12-19"
 ---
 
 ## 한 줄 요약
@@ -17,37 +18,14 @@ Google Labs가 공개한 DESIGN.md는 **Google Stitch에서 프로젝트 간 디
 - 매번 새 화면이나 프로젝트를 시작할 때마다 브랜드 색과 톤을 처음부터 다시 설명하지 않고, 프로젝트끼리 디자인 규칙을 그대로 export/import하기 위한 장치였다.
 - **Stitch 밖으로 퍼진 계기:** 2026년 3월 말 커뮤니티에서 유명 웹사이트(Linear, Stripe, Vercel, Apple 등)의 디자인 시스템을 이 포맷으로 뽑아 모은 `VoltAgent/awesome-design-md`가 큰 인기를 얻었다. 이어 2026년 4월 21일 Google Labs가 `DESIGN.md` 명세를 Apache 2.0 오픈소스로 분리 공개하면서, Claude Code·Cursor·Codex 같은 코딩 에이전트도 함께 쓰는 공용 형식으로 자리 잡았다.
 
-### Stitch와 코딩 에이전트를 잇는 작업 흐름
+## 왜 토큰과 산문을 한 파일에 둘까
 
-- **Stitch → 코드(에이전트):** Stitch 웹이나 MCP에서 디자인 시스템을 `DESIGN.md`로 추출(`design-md` 스킬)해 코드 저장소 루트에 둔다. Claude Code는 `CLAUDE.md`에서 `@DESIGN.md`로 불러오고, Codex는 `AGENTS.md`에서 참조하도록 연결해 UI 일관성을 유지한다.
-- **코드 → Stitch:** 반대로 이미 짜 둔 React·Next.js·Tailwind 코드에서 `stitch-skills`의 `extract-design-md` 스킬로 `.stitch/DESIGN.md`를 뽑은 뒤 Stitch에 업로드(`manage-design-system`)하면, 기존 서비스 톤에 맞는 새 화면을 Stitch에서 이어서 생성할 수 있다.
-
-### 공식 에이전트 스킬 (`google-labs-code/stitch-skills`)
-
-- Agent Skills 오픈 표준을 따르기 때문에 Claude Code, Codex, Cursor, Antigravity 등에 한 줄로 설치해 쓸 수 있다.
-- 설치 명령어: `npx skills add google-labs-code/stitch-skills --skill '*'`
-- `design-md`: Stitch MCP로 프로젝트 화면 HTML과 테마를 읽어 `DESIGN.md`를 생성한다.
-- `extract-design-md`: 기존 프론트엔드 소스(`tailwind.config`, CSS 변수, 컴포넌트)를 분석해 `.stitch/DESIGN.md`로 추출한다.
-- `manage-design-system`: 뽑아 둔 `DESIGN.md`를 Stitch 프로젝트의 디자인 시스템으로 업로드·등록한다.
-- `code-to-design`: 정적 HTML 추출 + `extract-design-md` + Stitch 업로드를 한 흐름으로 묶어 기존 앱을 Stitch 프로젝트로 옮긴다.
-
-## 다른 AI 진영은 어떻게 대응하나
-
-- **Google Stitch:** `DESIGN.md`를 네이티브로 읽고 쓰는 중심 도구다. 별도 웹 캔버스(`stitch.withgoogle.com`)와 MCP를 제공해, 외부 도구로 디자인 시스템을 파일 단위로 옮기기 쉽다.
-- **Anthropic Claude Design:** `DESIGN.md` 같은 외부 공개 파일 표준 대신 자체 Design System 아티팩트와 `/design-sync` 흐름을 쓴다. 2026년 12월 14일 단독 사이트(`claude.ai/design`)가 종료되어 Claude 본체 아티팩트로 통합됐고, Claude 대화 및 Claude Code 핸드오프가 강점이다.
-- **OpenAI (ChatGPT · Codex):** 자체 시각 디자인 캔버스는 없고, ChatGPT Product Design 플러그인이나 Figma·Canva 연동, Codex의 외부 MCP 캔버스 연결로 대응한다. `DESIGN.md`는 `AGENTS.md`에서 참조하는 방식으로 쓴다.
-
-## 산문만으로는 왜 부족한가
-
-- "모던하고 깔끔한 느낌" 같은 설명은 사람끼리는 통해도 에이전트에게는 매번 다른 해석을 낳는다. 세션이 바뀌면 팔레트도 타입 스케일도 잊고 그럴듯한 기본값으로 돌아간다.
-- 반대로 값만 잔뜩 적어 두면 그 값이 왜 그런지, 어디에 써야 하는지를 모른다. 파일에 없는 상황을 만나면 판단하지 못하고 아무 값이나 고른다.
-- DESIGN.md는 그래서 두 층을 한 파일에 둔다.
-
-### 토큰과 산문이 한 파일에 있는 이유
-
-- **토큰은 규범이다.** 색·글자·모서리·간격 같은 값은 토큰이 정하고, 에이전트는 그 값을 그대로 쓴다.
-- **산문은 맥락이다.** 각 `##` 섹션이 그 토큰을 어떻게 적용해야 하는지, 어떤 태도를 유지해야 하는지를 설명한다.
-- 두 층이 떨어져 있으면 값과 이유가 어긋난다. 한 파일에 두면 디자인 변경이 파일 하나의 수정으로 끝난다.
+- "모던하고 깔끔한 느낌" 같은 산문 설명만으로는 사람끼리는 통해도 에이전트에게는 매번 다른 해석을 낳는다. 세션이 바뀌면 팔레트도 타입 스케일도 잊고 그럴듯한 기본값으로 돌아간다.
+- 반대로 숫자나 hex 값만 잔뜩 적어 두면 그 값이 왜 그런지, 어디에 써야 하는지를 모른다. 파일에 없는 상황을 만나면 판단하지 못하고 아무 값이나 고른다.
+- 그래서 `DESIGN.md`는 두 층을 한 파일에 묶어 둔다.
+  - **토큰(YAML)은 규범이다.** 색·글자·모서리·간격 같은 값은 토큰이 정하고, 에이전트는 그 값을 그대로 쓴다.
+  - **산문(마크다운)은 맥락이다.** 각 `##` 섹션이 그 토큰을 어떻게 적용해야 하는지, 어떤 태도를 유지해야 하는지를 설명한다.
+- 두 층이 한 파일에 있으면 디자인 변경이 파일 하나의 수정으로 끝나고 값과 이유가 어긋나지 않는다.
 
 ## 파일의 뼈대
 
@@ -141,7 +119,23 @@ components:
 - Components 산문에서는 `@components/button.html` 같은 인라인 코드로 외부 파일을 가리킬 수 있다. HTML 템플릿이나 JSX 컴포넌트 소스를 그때그때 읽으라는 뜻이다.
 - 명세에 없는 사용자 정의 섹션이나 토큰도 삭제하지 않고 그대로 보존한다(중복 키·중복 제목만 오류 처리).
 
-## CLI와 내보내기 활용
+## Stitch와 코딩 에이전트 활용법
+
+### Stitch ↔ 코드 작업 흐름
+
+- **Stitch → 코드(에이전트):** Stitch 웹이나 MCP에서 디자인 시스템을 `DESIGN.md`로 추출(`design-md` 스킬)해 코드 저장소 루트에 둔다. Claude Code는 `CLAUDE.md`에서 `@DESIGN.md`로 불러오고, Codex는 `AGENTS.md`에서 참조하도록 연결해 UI 일관성을 유지한다.
+- **코드 → Stitch:** 반대로 이미 짜 둔 React·Next.js·Tailwind 코드에서 `stitch-skills`의 `extract-design-md` 스킬로 `.stitch/DESIGN.md`를 뽑은 뒤 Stitch에 업로드(`manage-design-system`)하면, 기존 서비스 톤에 맞는 새 화면을 Stitch에서 이어서 생성할 수 있다.
+
+### 공식 에이전트 스킬 (`google-labs-code/stitch-skills`)
+
+- Agent Skills 오픈 표준을 따르기 때문에 Claude Code, Codex, Cursor, Antigravity 등에 한 줄로 설치해 쓸 수 있다.
+- 설치 명령어: `npx skills add google-labs-code/stitch-skills --skill '*'`
+- `design-md`: Stitch MCP로 프로젝트 화면 HTML과 테마를 읽어 `DESIGN.md`를 생성한다.
+- `extract-design-md`: 기존 프론트엔드 소스(`tailwind.config`, CSS 변수, 컴포넌트)를 분석해 `.stitch/DESIGN.md`로 추출한다.
+- `manage-design-system`: 뽑아 둔 `DESIGN.md`를 Stitch 프로젝트의 디자인 시스템으로 업로드·등록한다.
+- `code-to-design`: 정적 HTML 추출 + `extract-design-md` + Stitch 업로드를 한 흐름으로 묶어 기존 앱을 Stitch 프로젝트로 옮긴다.
+
+### CLI와 내보내기 활용
 
 `npx @google/design.md` CLI로 파일을 검증하거나 다른 도구 포맷으로 바로 변환할 수 있다.
 
@@ -149,6 +143,12 @@ components:
 - `diff`: 두 버전의 토큰 변경과 오류 증감을 비교해 CI 리뷰 게이트로 활용한다.
 - `export`: Tailwind v3(`json-tailwind`), Tailwind v4 CSS 변수(`css-tailwind`, `--color-*` 등), W3C DTCG 표준(`dtcg`)으로 내보낸다.
 - `spec`: 명세 자체를 출력해 에이전트 프롬프트에 넣을 때 쓴다.
+
+## 다른 AI 진영은 어떻게 대응하나
+
+- **Google Stitch:** `DESIGN.md`를 네이티브로 읽고 쓰는 중심 도구다. 별도 웹 캔버스(`stitch.withgoogle.com`)와 MCP를 제공해, 외부 도구로 디자인 시스템을 파일 단위로 옮기기 쉽다.
+- **Anthropic Claude Design:** `DESIGN.md` 같은 외부 공개 파일 표준 대신 자체 Design System 아티팩트와 `/design-sync` 흐름을 쓴다. 2026년 12월 14일 단독 사이트(`claude.ai/design`)가 종료되어 Claude 본체 아티팩트로 통합됐고, Claude 대화 및 Claude Code 핸드오프가 강점이다.
+- **OpenAI (ChatGPT · Codex):** 자체 시각 디자인 캔버스는 없고, ChatGPT Product Design 플러그인이나 Figma·Canva 연동, Codex의 외부 MCP 캔버스 연결로 대응한다. `DESIGN.md`는 `AGENTS.md`에서 참조하는 방식으로 쓴다.
 
 ## 지금 상태 및 참고 레퍼런스
 
