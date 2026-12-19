@@ -24,11 +24,11 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 - [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용 (읽음 3 / 전체 13)
 - [**knowledge**](notes/knowledge/) · 팀 위키·지식베이스(Knowledge DB)·온톨로지·GraphRAG 구축 사례 (읽음 9 / 전체 19)
 - [**engineering**](notes/engineering/) · 로그·데이터 수집·개발 도구·플랫폼 (읽음 3 / 전체 5)
-- [**ui-ux**](notes/ui-ux/) · 화면·인터랙션·사용자 경험 설계 (읽음 0 / 전체 7)
+- [**ui-ux**](notes/ui-ux/) · 화면·인터랙션·사용자 경험 설계 (읽음 2 / 전체 7)
 - [**industry**](notes/industry/) · 조직의 AI 전환(AX)·AI 산업·인프라 동향 (읽음 1 / 전체 5)
 - [**etc**](notes/etc/) · 추천·에이전트로 묶기 애매한 글 (읽음 3 / 전체 3)
 
-## 📌 안 읽은 글 (37)
+## 📌 안 읽은 글 (35)
 
 - [프롬프트가 아니라 환경이다: 클로드 코드 베스트 프랙티스 다시 쓰기 (Lydia Hallie) (2026)](notes/ai-agent/%5BUNREAD%5D%20rethinking-claude-code-best-practices%20(2026).md) · claude.dev Blog
 - [에이전트, 개념부터 같이 정리해봐요 - 워크플로와 하네스, 도구 (2026)](notes/ai-agent/%5BUNREAD%5D%20naver-d2-agent-workflow-harness-tools%20(2026).md) · NAVER D2
@@ -62,10 +62,8 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 - [그냥 넘기던 약관, 제대로 이해하게 만들 수 있을까? (2026)](notes/ui-ux/%5BUNREAD%5D%20toss-terms-understanding%20(2026).md) · TOSS Tech
 - [AI 시대, 디자이너의 역량을 평가하는 과제 만들기 (2026)](notes/ui-ux/%5BUNREAD%5D%20toss-designer-challenge%20(2026).md) · TOSS Tech
 - [if(kakao)26 기술 발표를 숏츠로 만들며 배운 AI 편집과 검토의 경계 (2026)](notes/engineering/%5BUNREAD%5D%20kakao-ifkakao26-shorts-automation%20(2026).md) · kakao tech · if(kakao)26
-- [DESIGN.md: 코딩 에이전트에게 시각 정체성을 알려 주는 형식 명세 (2026)](notes/ui-ux/%5BUNREAD%5D%20design-md-format-spec%20(2026).md) · Google Labs · design.md
 - [AI 에이전트가 실제로 따르는 DESIGN.md 쓰는 법: 7단계 (2026)](notes/ui-ux/%5BUNREAD%5D%20design-md-writing-guide%20(2026).md) · freedesignmd
 - [코딩 에이전트별 DESIGN.md 연결법: 에이전트마다 읽는 파일이 다르다 (2026)](notes/ui-ux/%5BUNREAD%5D%20design-md-ai-coding-agents%20(2026).md) · md-design.io
-- [Awesome DESIGN.md: 실제 웹사이트에서 뽑은 DESIGN.md 모음 (2026)](notes/ui-ux/%5BUNREAD%5D%20awesome-design-md%20(2026).md) · VoltAgent · GitHub
 - [Awesome Claude Design: DESIGN.md 하나로 Claude Design에 디자인 시스템 세우기 (2026)](notes/ui-ux/%5BUNREAD%5D%20awesome-claude-design%20(2026).md) · VoltAgent · GitHub
 
 ## 📝 관리 규칙
