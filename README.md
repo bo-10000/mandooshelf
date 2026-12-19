@@ -21,14 +21,18 @@ site/             # 글을 읽어 만드는 Astro 사이트 (GitHub Pages)
 ## 📂 카테고리
 
 - [**recommendation**](notes/recommendation/) · 추천 시스템·개인화·랭킹·파운데이션 모델 (읽음 4 / 전체 8)
-- [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용 (읽음 3 / 전체 13)
+- [**ai-agent**](notes/ai-agent/) · AI 에이전트·LLM 활용 (읽음 3 / 전체 16)
 - [**knowledge**](notes/knowledge/) · 팀 위키·지식베이스(Knowledge DB)·온톨로지·GraphRAG 구축 사례 (읽음 9 / 전체 19)
 - [**engineering**](notes/engineering/) · 로그·데이터 수집·개발 도구·플랫폼 (읽음 3 / 전체 5)
 - [**ui-ux**](notes/ui-ux/) · 화면·인터랙션·사용자 경험 설계 (읽음 2 / 전체 7)
 - [**industry**](notes/industry/) · 조직의 AI 전환(AX)·AI 산업·인프라 동향 (읽음 1 / 전체 5)
 - [**etc**](notes/etc/) · 추천·에이전트로 묶기 애매한 글 (읽음 3 / 전체 3)
 
-## 📌 안 읽은 글 (35)
+## 📌 안 읽은 글 (38)
+
+- [AGENTS.md: 코딩 에이전트를 위한 프로젝트 지침 표준 (2025)](notes/ai-agent/%5BUNREAD%5D%20agents-md-open-standard%20(2025).md) · agents.md (OpenAI · AAIF)
+- [Agent Skills (SKILL.md): 에이전트에게 실무 전문성을 패키지로 넘기는 구조 (2025)](notes/ai-agent/%5BUNREAD%5D%20anthropic-agent-skills%20(2025).md) · Anthropic Engineering
+- [npx skills와 skills.sh: 에이전트 컨텍스트를 위한 패키지 매니저 (2026)](notes/ai-agent/%5BUNREAD%5D%20vercel-npx-skills-ecosystem%20(2026).md) · Vercel Blog
 
 - [프롬프트가 아니라 환경이다: 클로드 코드 베스트 프랙티스 다시 쓰기 (Lydia Hallie) (2026)](notes/ai-agent/%5BUNREAD%5D%20rethinking-claude-code-best-practices%20(2026).md) · claude.dev Blog
 - [에이전트, 개념부터 같이 정리해봐요 - 워크플로와 하네스, 도구 (2026)](notes/ai-agent/%5BUNREAD%5D%20naver-d2-agent-workflow-harness-tools%20(2026).md) · NAVER D2

@@ -1,7 +1,7 @@
 # ai-agent
 
 AI 에이전트·LLM 활용에 관한 글을 모으는 폴더입니다.
-에이전트가 실제로 일을 맞히려면 무엇이 갖춰져야 하는지가 주제입니다. (읽음 3 / 전체 13)
+에이전트가 실제로 일을 맞히려면 무엇이 갖춰져야 하는지가 주제입니다. (읽음 3 / 전체 16)
 
 [← 전체 목록으로 돌아가기](../../README.md)
 
@@ -11,7 +11,11 @@ AI 에이전트·LLM 활용에 관한 글을 모으는 폴더입니다.
 - [다 슬롭이다, 내 코드만 빼고: 에이전트를 믿게 만드는 환경 (Lauren Tan) (2026)](all-code-is-slop-except-mine%20(2026).md) — 에이전트가 같은 실수를 하면 `AGENTS.md`에 경고를 더 쓰지 말고 린트·타입·디렉터리 구조처럼 무시할 수 없는 결정적 검사로 강제하라는 발표. Lauren Tan은 agent 환경에 6개월 투자해 한 달에 혼자 PR 3,000개·팀 11,000개를 프로덕션에 넣었고(리버트율 0.5% 수준), 리뷰는 코드 대신 feature map·스크린샷·형식 검증(TLA+·Lean) 같은 증거를 본다. 검증 스킬과 pstack 스킬 59개, 내 저장소에 적용할 4단계도 함께 정리했다.
 - [AI에게 일머리 가르치기 ② 에이전틱 코딩: AI는 왜 자꾸 개발자를 찾을까? (2026)](woowahan-agentic-coding%20(2026).md) — AI가 개발 도중 사람을 불러 세우던 개입 지점을 캔버스 검수(개발 전)와 코드 검수(개발 후)로 옮기고, 그 사이는 CI에서 원격으로 돌게 바꾼 기록. AI가 테스트 → 독립 리뷰 → 서버 띄워 확인까지 마친 뒤 Draft MR을 열면 사람은 두 MR만 검수한다. 리뷰 첫 답 23.1시간 → 8.4분, 마지막 승인 11.1시간 → 1.1시간, 캔버스 검수부터 머지까지 중앙값 37.2시간 → 8.2시간(표본 38건 대 11건).
 
-## 안 읽음 (10)
+## 안 읽음 (13)
+
+- [[UNREAD] AGENTS.md: 코딩 에이전트를 위한 프로젝트 지침 표준 (2025)](%5BUNREAD%5D%20agents-md-open-standard%20(2025).md)
+- [[UNREAD] Agent Skills (SKILL.md): 에이전트에게 실무 전문성을 패키지로 넘기는 구조 (2025)](%5BUNREAD%5D%20anthropic-agent-skills%20(2025).md)
+- [[UNREAD] npx skills와 skills.sh: 에이전트 컨텍스트를 위한 패키지 매니저 (2026)](%5BUNREAD%5D%20vercel-npx-skills-ecosystem%20(2026).md)
 
 - [[UNREAD] 프롬프트가 아니라 환경이다: 클로드 코드 베스트 프랙티스 다시 쓰기 (Lydia Hallie) (2026)](%5BUNREAD%5D%20rethinking-claude-code-best-practices%20(2026).md)
 - [[UNREAD] 에이전트, 개념부터 같이 정리해봐요 - 워크플로와 하네스, 도구 (2026)](%5BUNREAD%5D%20naver-d2-agent-workflow-harness-tools%20(2026).md)
