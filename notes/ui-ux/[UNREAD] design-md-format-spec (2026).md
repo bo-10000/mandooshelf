@@ -22,6 +22,21 @@ Google Labs가 공개한 DESIGN.md는 **Google Stitch에서 프로젝트 간 디
 - **Stitch → 코드(에이전트):** Stitch 웹이나 MCP에서 디자인 시스템을 `DESIGN.md`로 추출(`design-md` 스킬)해 코드 저장소 루트에 둔다. Claude Code는 `CLAUDE.md`에서 `@DESIGN.md`로 불러오고, Codex는 `AGENTS.md`에서 참조하도록 연결해 UI 일관성을 유지한다.
 - **코드 → Stitch:** 반대로 이미 짜 둔 React·Next.js·Tailwind 코드에서 `stitch-skills`의 `extract-design-md` 스킬로 `.stitch/DESIGN.md`를 뽑은 뒤 Stitch에 업로드(`manage-design-system`)하면, 기존 서비스 톤에 맞는 새 화면을 Stitch에서 이어서 생성할 수 있다.
 
+### 공식 에이전트 스킬 (`google-labs-code/stitch-skills`)
+
+- Agent Skills 오픈 표준을 따르기 때문에 Claude Code, Codex, Cursor, Antigravity 등에 한 줄로 설치해 쓸 수 있다.
+- 설치 명령어: `npx skills add google-labs-code/stitch-skills --skill '*'`
+- `design-md`: Stitch MCP로 프로젝트 화면 HTML과 테마를 읽어 `DESIGN.md`를 생성한다.
+- `extract-design-md`: 기존 프론트엔드 소스(`tailwind.config`, CSS 변수, 컴포넌트)를 분석해 `.stitch/DESIGN.md`로 추출한다.
+- `manage-design-system`: 뽑아 둔 `DESIGN.md`를 Stitch 프로젝트의 디자인 시스템으로 업로드·등록한다.
+- `code-to-design`: 정적 HTML 추출 + `extract-design-md` + Stitch 업로드를 한 흐름으로 묶어 기존 앱을 Stitch 프로젝트로 옮긴다.
+
+## 다른 AI 진영은 어떻게 대응하나
+
+- **Google Stitch:** `DESIGN.md`를 네이티브로 읽고 쓰는 중심 도구다. 별도 웹 캔버스(`stitch.withgoogle.com`)와 MCP를 제공해, 외부 도구로 디자인 시스템을 파일 단위로 옮기기 쉽다.
+- **Anthropic Claude Design:** `DESIGN.md` 같은 외부 공개 파일 표준 대신 자체 Design System 아티팩트와 `/design-sync` 흐름을 쓴다. 2026년 12월 14일 단독 사이트(`claude.ai/design`)가 종료되어 Claude 본체 아티팩트로 통합됐고, Claude 대화 및 Claude Code 핸드오프가 강점이다.
+- **OpenAI (ChatGPT · Codex):** 자체 시각 디자인 캔버스는 없고, ChatGPT Product Design 플러그인이나 Figma·Canva 연동, Codex의 외부 MCP 캔버스 연결로 대응한다. `DESIGN.md`는 `AGENTS.md`에서 참조하는 방식으로 쓴다.
+
 ## 산문만으로는 왜 부족한가
 
 - "모던하고 깔끔한 느낌" 같은 설명은 사람끼리는 통해도 에이전트에게는 매번 다른 해석을 낳는다. 세션이 바뀌면 팔레트도 타입 스케일도 잊고 그럴듯한 기본값으로 돌아간다.
@@ -197,7 +212,8 @@ components:
 
 ## 지금 상태 및 참고 레퍼런스
 
-- DESIGN.md 형식은 alpha(`v0.5.0`, 2026-12-09 기준)다. 명세, 토큰 스키마, CLI가 모두 활발히 개발 중이라 형식이 바뀔 수 있다.
+- DESIGN.md 형식은 여전히 `alpha` 표기지만 **2026년 12월 9일 `v0.5.0`**까지 업데이트됐다.
+- 초기 스펙 대비 **Tailwind v4 CSS 변수 내보내기(`css-tailwind`)**, **W3C DTCG 내보내기(`dtcg`)**, 그리고 **`Motion & Micro-interaction` · `Voice & Content Strategy` 섹션**이 추가됐다.
 - 라이선스는 Apache 2.0이고, 저장소는 2026년 4월 10일 만들어졌다. 2026년 12월 기준 별이 3만 개를 넘는다.
 - Google Stitch가 `DESIGN.md`를 네이티브로 읽고 쓰는 중심 도구이며, 다른 코딩 에이전트들은 `stitch-skills`나 `CLAUDE.md`/`AGENTS.md` 참조를 통해 연동한다.
 - 이 프로젝트는 Google 오픈소스 취약점 포상 프로그램 대상은 아니라고 밝혀 두었다.
