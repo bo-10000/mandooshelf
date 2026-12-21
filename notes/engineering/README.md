@@ -1,7 +1,7 @@
 # engineering
 
 서비스의 기반을 만드는 엔지니어링 이야기를 모으는 폴더입니다.
-로그·데이터 수집, 개발 도구, 플랫폼처럼 “제품 기능은 아니지만 모든 기능이 기대는 토대”를 다룬 글이 중심입니다. (읽음 3 / 전체 5)
+로그·데이터 수집, 개발 도구, 플랫폼처럼 “제품 기능은 아니지만 모든 기능이 기대는 토대”를 다룬 글이 중심입니다. (읽음 3 / 전체 7)
 
 [← 전체 목록으로 돌아가기](../../README.md)
 
@@ -11,7 +11,9 @@
 - [당근의 사용자 행동 로그 관리 플랫폼: 이벤트센터 개발기 (2026)](daangn-event-center%20(2026).md) — 이벤트 스키마를 Spark StructType JSON 코드와 PR 리뷰로만 다루던 방식을 전사 공통 3단 계층(서비스 → 스크린 → 이벤트)과 UI 어드민으로 옮긴 개발기. 정의 한 번으로 BigQuery View 생성과 iOS·Android·웹뷰 타입 코드 생성(CLI)까지 이어져 필드 오타가 컴파일 단계에서 걸리고, 로깅을 심은 개발자가 본인 ID로 이벤트를 바로 QA할 수 있다.
 - [환경변수에 스키마를: Varlock이 Cloudflare에 합류한다 (2026)](cloudflare-varlock-secrets%20(2026).md) — `.env.example`이 코드와 어긋나고 평문 시크릿이 노트북·채팅·대시보드에 흩어지던 문제를, 값이 아니라 선언을 커밋하는 `.env.schema` 한 장으로 바꾸는 MIT 오픈소스 도구 Varlock이 Cloudflare에 합류한다는 발표. 타입·`@required`·`@sensitive`·검증 규칙·문서 링크를 데코레이터로 적고 실제 값은 1Password 같은 금고 참조(`op(...)`)로 실행할 때만 꺼내 오므로, 코딩 에이전트는 어떤 설정이 필요한지는 전부 알지만 값은 보지 못한다. 오픈소스·벤더 중립과 로드맵은 그대로 두고 호스티드 제품 개발력은 Cloudflare Secrets Store로 옮기며 `.env.schema`·`@env-spec`을 오픈 표준으로 키우겠다는 계획.
 
-## 안 읽음 (2)
+## 안 읽음 (4)
 
+- [[UNREAD] 누구나 만들 수 있는 데이터 모니터링 시스템 구축기 (2026)](%5BUNREAD%5D%20daangn-data-monitoring-system%20(2026).md)
+- [[UNREAD] 사람 손을 덜 타는 데이터 파이프라인 (2026)](%5BUNREAD%5D%20toss-dw-pipeline-automation%20(2026).md)
 - [[UNREAD] 켜져만 있던 린트가 다시 일하게 되기까지: ESLint에서 oxlint로 (2026)](%5BUNREAD%5D%20woowahan-eslint-to-oxlint%20(2026).md)
 - [[UNREAD] if(kakao)26 기술 발표를 숏츠로 만들며 배운 AI 편집과 검토의 경계 (2026)](%5BUNREAD%5D%20kakao-ifkakao26-shorts-automation%20(2026).md)
